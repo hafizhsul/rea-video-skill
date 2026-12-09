@@ -1,0 +1,6 @@
+{
+  "name": "ReaVideo Skills",
+  "description": "Turn rea-video shot-by-shot VIDEO.md analyses into installable AI agent skills for automated Remotion and HyperFrames video generation workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

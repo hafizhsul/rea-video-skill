@@ -1,0 +1,336 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { DeconstructorView } from './components/DeconstructorView';
+import { ExportModal } from './components/ExportModal';
+import { SkillBuilderView } from './components/SkillBuilderView';
+import { TopBar } from './components/TopBar';
+import { TryAgentView } from './components/TryAgentView';
+import { UploadAnalyzeView } from './components/UploadAnalyzeView';
+import { DEFAULT_SKILL_CONFIG, PRESET_BLUEPRINTS } from './data/presets';
+import type {
+  ActiveView,
+  AspectPreset,
+  SavedSkillRecord,
+  SkillConfig,
+  UploadedVideoInfo,
+  VideoBlueprint,
+  VideoEngine,
+  WorkflowBlueprint,
+} from './types/reavideo';
+import { generateSkillBundle, sanitizeSkillSlug } from './utils/skillGenerator';
+import { getBlueprintDuration } from './utils/videoMdParser';
+import { createZipArchive } from './utils/zip';
+
+const SAVED_SKILLS_STORAGE_KEY = 'reavideo_skills_saved_v1';
+
+function readInitialSavedSkills(): SavedSkillRecord[] {
+  try {
+    const raw = window.localStorage.getItem(SAVED_SKILLS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function getInitialView(): ActiveView {
+  const params = new URLSearchParams(window.location.search);
+  const viewParam = params.get('view');
+  if (
+    viewParam === 'upload' ||
+    viewParam === 'deconstructor' ||
+    viewParam === 'builder' ||
+    viewParam === 'try-agent'
+  ) {
+    return viewParam;
+  }
+  if (params.get('autostart') === '1') {
+    return 'builder';
+  }
+  return 'upload';
+}
+
+function mapAspectToResolution(aspectRatio: VideoBlueprint['aspectRatio']): AspectPreset {
+  if (aspectRatio === '9:16') return '1080x1920';
+  if (aspectRatio === '1:1') return '1080x1080';
+  return '1920x1080';
+}
+
+function mapFpsToPreset(fps: number): 24 | 30 | 60 {
+  if (fps <= 26) return 24;
+  if (fps >= 48) return 60;
+  return 30;
+}
+
+export default function App() {
+  const [activeView, setActiveView] = useState<ActiveView>(getInitialView);
+  const [blueprint, setBlueprint] = useState<VideoBlueprint>(() =>
+    structuredClone(PRESET_BLUEPRINTS[0])
+  );
+  const [config, setConfig] = useState<SkillConfig>(() => structuredClone(DEFAULT_SKILL_CONFIG));
+  const [uploadedVideo, setUploadedVideo] = useState<UploadedVideoInfo | null>(null);
+  const [savedSkills, setSavedSkills] = useState<SavedSkillRecord[]>(readInitialSavedSkills);
+  const [exportOpen, setExportOpen] = useState(false);
+
+  const objectUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const previousUrl = objectUrlRef.current;
+    const nextUrl = uploadedVideo?.objectUrl ?? null;
+    if (previousUrl && previousUrl !== nextUrl) {
+      URL.revokeObjectURL(previousUrl);
+    }
+    objectUrlRef.current = nextUrl;
+  }, [uploadedVideo]);
+
+  useEffect(() => {
+    return () => {
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SAVED_SKILLS_STORAGE_KEY, JSON.stringify(savedSkills));
+    } catch {
+      // Ignore storage quota restrictions
+    }
+  }, [savedSkills]);
+
+  const compiledFiles = useMemo(
+    () => generateSkillBundle(blueprint, config),
+    [blueprint, config]
+  );
+
+  const triggerZipDownload = (targetBlueprint: VideoBlueprint, targetConfig: SkillConfig) => {
+    const bundleFiles = generateSkillBundle(targetBlueprint, targetConfig);
+    const archiveBytes = createZipArchive(
+      bundleFiles.map((f) => ({ path: f.path, content: f.content }))
+    );
+    const slug = sanitizeSkillSlug(targetConfig.skillName) || 'rea-video-skill';
+    const blob = new Blob([archiveBytes], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${slug}.zip`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleNavigate = (view: ActiveView) => {
+    setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleAnalysisComplete = (
+    analyzedBlueprint: VideoBlueprint,
+    videoInfo: UploadedVideoInfo
+  ) => {
+    setBlueprint(analyzedBlueprint);
+    setUploadedVideo(videoInfo);
+    const derivedSlug =
+      sanitizeSkillSlug(`rea-video-${analyzedBlueprint.title}`) || 'rea-video-exact-recreator';
+    setConfig((prev) => ({
+      ...prev,
+      skillName: derivedSlug,
+      description: `Recreate "${analyzedBlueprint.title}" (${analyzedBlueprint.shots.length} shots, ${analyzedBlueprint.aspectRatio}) with 100%-match palette, typography, and pacing.`,
+      resolution: mapAspectToResolution(analyzedBlueprint.aspectRatio),
+      fps: mapFpsToPreset(analyzedBlueprint.sourceFps),
+      brandAccent: analyzedBlueprint.visualStyle.accentHex || prev.brandAccent,
+    }));
+  };
+
+  const handleSelectSamplePreset = (preset: VideoBlueprint) => {
+    const cloned = structuredClone(preset);
+    setBlueprint(cloned);
+    setConfig((prev) => ({
+      ...prev,
+      skillName: sanitizeSkillSlug(`rea-video-${cloned.title}`) || prev.skillName,
+      resolution: mapAspectToResolution(cloned.aspectRatio),
+      fps: mapFpsToPreset(cloned.sourceFps),
+      brandAccent: cloned.visualStyle.accentHex || prev.brandAccent,
+    }));
+  };
+
+  const handleStartWithEngine = (engine: VideoEngine) => {
+    const nextSlug =
+      engine === 'hyperframes'
+        ? 'rea-video-hyperframes-builder'
+        : engine === 'hybrid'
+          ? 'rea-video-hybrid-router'
+          : 'rea-video-remotion-builder';
+    setConfig((prev) => ({
+      ...prev,
+      engine,
+      skillName: nextSlug,
+    }));
+    handleNavigate('builder');
+  };
+
+  const handleSaveSkill = () => {
+    const normalizedSlug = sanitizeSkillSlug(config.skillName) || 'rea-video-skill';
+    const nextConfig: SkillConfig = {
+      ...structuredClone(config),
+      skillName: normalizedSlug,
+    };
+    const record: SavedSkillRecord = {
+      id: `skill-${Date.now()}`,
+      savedAt: new Date().toISOString(),
+      blueprintId: blueprint.id,
+      blueprintTitle: blueprint.title,
+      shotCount: blueprint.shots.length,
+      durationSec: getBlueprintDuration(blueprint),
+      config: nextConfig,
+    };
+
+    setSavedSkills((prev) => [
+      record,
+      ...prev.filter((item) => item.config.skillName !== normalizedSlug),
+    ]);
+    setConfig(nextConfig);
+  };
+
+  const handleLoadSavedSkill = (record: SavedSkillRecord) => {
+    const matchedPreset = PRESET_BLUEPRINTS.find((p) => p.id === record.blueprintId);
+    if (matchedPreset) {
+      setBlueprint(structuredClone(matchedPreset));
+    }
+    setConfig(structuredClone(record.config));
+    handleNavigate('builder');
+  };
+
+  const handleDownloadSavedSkill = (record: SavedSkillRecord) => {
+    const matchedPreset =
+      PRESET_BLUEPRINTS.find((p) => p.id === record.blueprintId) ?? blueprint;
+    triggerZipDownload(matchedPreset, record.config);
+  };
+
+  const handleDeleteSavedSkill = (id: string) => {
+    setSavedSkills((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleApplyWorkflowTemplate = (engine: VideoEngine, workflow: WorkflowBlueprint) => {
+    setConfig((prev) => ({
+      ...prev,
+      engine,
+      runtime: workflow.runtime,
+      skillName: sanitizeSkillSlug(workflow.id.replace(/^wf-/, 'rea-video-')),
+      description: workflow.summary,
+    }));
+    handleNavigate('builder');
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F6FAFE] text-[#0E1117]">
+      <TopBar
+        activeView={activeView}
+        onNavigate={handleNavigate}
+        onOpenExport={() => setExportOpen(true)}
+      />
+
+      <main className="flex-1 w-full">
+        {activeView === 'upload' && (
+          <UploadAnalyzeView
+            activeBlueprint={blueprint}
+            uploadedVideo={uploadedVideo}
+            onSetUploadedVideo={setUploadedVideo}
+            onAnalysisComplete={handleAnalysisComplete}
+            onSelectSamplePreset={handleSelectSamplePreset}
+            onNavigate={handleNavigate}
+            onStartWithEngine={handleStartWithEngine}
+          />
+        )}
+
+        {activeView === 'deconstructor' && (
+          <DeconstructorView
+            blueprint={blueprint}
+            uploadedVideo={uploadedVideo}
+            onUpdateBlueprint={setBlueprint}
+            onSendToBuilder={() => handleNavigate('builder')}
+          />
+        )}
+
+        {activeView === 'builder' && (
+          <SkillBuilderView
+            blueprint={blueprint}
+            config={config}
+            files={compiledFiles}
+            savedCount={savedSkills.length}
+            onUpdateConfig={setConfig}
+            onSaveSkill={handleSaveSkill}
+            onEditBlueprint={() => handleNavigate('deconstructor')}
+            onTryInAgent={() => handleNavigate('try-agent')}
+          />
+        )}
+
+        {activeView === 'try-agent' && (
+          <TryAgentView
+            blueprint={blueprint}
+            config={config}
+            files={compiledFiles}
+            uploadedVideo={uploadedVideo}
+            savedSkills={savedSkills}
+            onUpdateConfig={setConfig}
+            onLoadSavedSkill={handleLoadSavedSkill}
+            onDownloadSavedSkill={handleDownloadSavedSkill}
+            onDeleteSavedSkill={handleDeleteSavedSkill}
+            onApplyWorkflowTemplate={handleApplyWorkflowTemplate}
+            onOpenBuilder={() => handleNavigate('builder')}
+            onOpenExport={() => setExportOpen(true)}
+          />
+        )}
+      </main>
+
+      <footer className="mt-auto px-2 sm:px-6 lg:px-8 pt-6">
+        <div className="max-w-7xl mx-auto stitched-pocket-grid rounded-t-[30px] border-t-2 border-x border-slate-200 px-6 sm:px-8 pt-3 pb-7">
+          <div className="border-t-2 border-dashed border-slate-300 pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
+            <div className="font-display text-sm font-extrabold text-[#0A0D12]">ReaVideo Skills</div>
+            <div className="flex flex-wrap items-center gap-6 font-semibold">
+              <button
+                type="button"
+                onClick={() => handleNavigate('upload')}
+                className="hover:text-[#0A0D12] transition-colors"
+              >
+                Upload
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNavigate('deconstructor')}
+                className="hover:text-[#0A0D12] transition-colors"
+              >
+                Deconstructor
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNavigate('builder')}
+                className="hover:text-[#0A0D12] transition-colors"
+              >
+                Skill Builder
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNavigate('try-agent')}
+                className="hover:text-[#0A0D12] transition-colors"
+              >
+                Try Agent
+              </button>
+            </div>
+            <div>Shot-to-skill studio for rea-video, Antigravity, Remotion, and HyperFrames.</div>
+          </div>
+        </div>
+      </footer>
+
+      <ExportModal
+        open={exportOpen}
+        config={config}
+        files={compiledFiles}
+        onClose={() => setExportOpen(false)}
+        onDownloadZip={() => triggerZipDownload(blueprint, config)}
+      />
+    </div>
+  );
+}
