@@ -24,6 +24,7 @@ import type {
   VideoEngine,
 } from '../types/reavideo';
 import { ALLOWED_VIDEO_MIME_TYPES, MAX_VIDEO_BYTES } from '../utils/analysisNormalizer';
+import { parseApiResponse } from '../utils/apiResponse';
 
 interface UploadAnalyzeViewProps {
   activeBlueprint: VideoBlueprint;
@@ -179,12 +180,12 @@ export function UploadAnalyzeView({
         }),
       });
 
-      const payload = await response.json();
-      if (!response.ok) {
-        throw new Error(payload?.error || `Analysis failed with status ${response.status}`);
-      }
+      const payload = await parseApiResponse<{ blueprint: VideoBlueprint }>(
+        response,
+        'Analysis failed'
+      );
 
-      onAnalysisComplete(payload.blueprint as VideoBlueprint, uploadedVideo);
+      onAnalysisComplete(payload.blueprint, uploadedVideo);
       setAnalysisStepIdx(ANALYSIS_STEPS.length - 1);
       setAnalysisReady(true);
     } catch (err) {

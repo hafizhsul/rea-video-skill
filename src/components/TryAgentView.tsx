@@ -29,6 +29,7 @@ import {
   getInstallDirectory,
   sanitizeSkillSlug,
 } from '../utils/skillGenerator';
+import { parseApiResponse } from '../utils/apiResponse';
 
 interface TryAgentViewProps {
   blueprint: VideoBlueprint;
@@ -135,12 +136,12 @@ export function TryAgentView({
         }),
       });
 
-      const payload = await response.json();
-      if (!response.ok) {
-        throw new Error(payload?.error || `Agent execution failed (${response.status})`);
-      }
+      const payload = await parseApiResponse<AgentRunResult>(
+        response,
+        'Agent execution failed'
+      );
 
-      setRunResult(payload as AgentRunResult);
+      setRunResult(payload);
       setResultTab('preview');
       setPreviewKey((k) => k + 1);
     } catch (err) {
