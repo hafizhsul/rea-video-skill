@@ -14,7 +14,7 @@
       "destination": "/api/$1"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|assets/|src/assets/|favicon|apple-touch-icon).*)",
       "destination": "/index.html"
     }
   ]
