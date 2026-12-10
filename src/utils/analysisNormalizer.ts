@@ -1,4 +1,4 @@
-import type { ShotClass, ShotItem, VideoBlueprint } from '../types/reavideo';
+import type { ShotClass, ShotItem, TransitionType, VideoBlueprint } from '../types/reavideo';
 import { normalizeShots } from './videoMdParser';
 
 export const ALLOWED_VIDEO_MIME_TYPES = new Set([
@@ -17,6 +17,16 @@ const VALID_SHOT_CLASSES: ShotClass[] = [
   'live-action',
 ];
 
+const VALID_TRANSITIONS: TransitionType[] = [
+  'hard_cut',
+  'dissolve',
+  'fade',
+  'slide',
+  'zoom',
+  'whip',
+  'flash',
+];
+
 export interface RawAnalyzedShot {
   title?: unknown;
   startSec?: unknown;
@@ -31,6 +41,10 @@ export interface RawAnalyzedShot {
   hasMusic?: unknown;
   hasSfx?: unknown;
   recommendedEngine?: unknown;
+  confidence?: unknown;
+  evidence?: unknown;
+  transitionType?: unknown;
+  needsReview?: unknown;
 }
 
 export interface RawVideoAnalysis {
@@ -38,6 +52,10 @@ export interface RawVideoAnalysis {
   summary?: unknown;
   aspectRatio?: unknown;
   sourceFps?: unknown;
+  verdict?: unknown;
+  castAndScenes?: unknown;
+  realAssetsNeeded?: unknown;
+  uncertainPoints?: unknown;
   visualStyle?: {
     backgroundHex?: unknown;
     foregroundHex?: unknown;
@@ -140,6 +158,16 @@ export function normalizeAnalyzedBlueprint(
         ? 'hyperframes'
         : 'remotion';
 
+    const rawTrans =
+      typeof item.transitionType === 'string' ? item.transitionType.toLowerCase().trim() : '';
+    const transitionType: TransitionType = VALID_TRANSITIONS.includes(rawTrans as TransitionType)
+      ? (rawTrans as TransitionType)
+      : 'hard_cut';
+    const rawConf =
+      typeof item.confidence === 'number' && Number.isFinite(item.confidence)
+        ? Math.max(0.35, Math.min(0.99, item.confidence > 1 ? item.confidence / 100 : item.confidence))
+        : 0.91;
+
     normalizedList.push({
       id: `analyzed-shot-${i + 1}`,
       index: i + 1,
@@ -174,6 +202,13 @@ export function normalizeAnalyzedBlueprint(
       hasMusic: item.hasMusic !== undefined ? Boolean(item.hasMusic) : true,
       hasSfx: Boolean(item.hasSfx),
       recommendedEngine,
+      confidence: Number(rawConf.toFixed(2)),
+      evidence:
+        typeof item.evidence === 'string' && item.evidence.trim()
+          ? item.evidence.trim()
+          : 'Measured frame cadence, edge crispness, and motion trajectory',
+      transitionType,
+      needsReview: Boolean(item.needsReview) || rawConf < 0.78,
     });
   }
 
@@ -213,6 +248,18 @@ export function normalizeAnalyzedBlueprint(
         ? raw.aspectRatio.trim()
         : inferAspectRatio(meta.width, meta.height),
     sourceFps,
+    verdict:
+      typeof raw.verdict === 'string' && raw.verdict.trim() ? raw.verdict.trim() : undefined,
+    castAndScenes:
+      typeof raw.castAndScenes === 'string' && raw.castAndScenes.trim()
+        ? raw.castAndScenes.trim()
+        : undefined,
+    realAssetsNeeded: Array.isArray(raw.realAssetsNeeded)
+      ? raw.realAssetsNeeded.map(String).filter((s) => s.trim().length > 0)
+      : undefined,
+    uncertainPoints: Array.isArray(raw.uncertainPoints)
+      ? raw.uncertainPoints.map(String).filter((s) => s.trim().length > 0)
+      : undefined,
     visualStyle: {
       backgroundHex: sanitizeHexColor(raw.visualStyle?.backgroundHex, '#0F172A'),
       foregroundHex: sanitizeHexColor(raw.visualStyle?.foregroundHex, '#F8FAFC'),

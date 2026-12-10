@@ -22,6 +22,15 @@ export interface VisualStyleTokens {
   transitionStyle: string;
 }
 
+export type TransitionType =
+  | 'hard_cut'
+  | 'dissolve'
+  | 'fade'
+  | 'slide'
+  | 'zoom'
+  | 'whip'
+  | 'flash';
+
 export interface ShotItem {
   id: string;
   index: number;
@@ -38,6 +47,10 @@ export interface ShotItem {
   hasMusic: boolean;
   hasSfx: boolean;
   recommendedEngine: 'remotion' | 'hyperframes';
+  confidence?: number;
+  evidence?: string;
+  transitionType?: TransitionType;
+  needsReview?: boolean;
 }
 
 export interface AudioStemProfile {
@@ -55,6 +68,10 @@ export interface VideoBlueprint {
   summary: string;
   aspectRatio: string;
   sourceFps: number;
+  verdict?: string;
+  castAndScenes?: string;
+  realAssetsNeeded?: string[];
+  uncertainPoints?: string[];
   visualStyle: VisualStyleTokens;
   audio: AudioStemProfile;
   shots: ShotItem[];

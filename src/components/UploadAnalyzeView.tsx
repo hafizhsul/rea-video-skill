@@ -218,37 +218,27 @@ export function UploadAnalyzeView({
   return (
     <div className="pb-20">
       {/* Full-Bleed Sky-Blue Sculpted Cloud Hero + White Stitched Backing & Pocket Stack */}
-      <section className="relative overflow-hidden sky-hero-canvas -mt-[76px] pt-[118px] sm:pt-[134px] pb-10 sm:pb-12">
-        {/* Sculpted Multi-Lobe Painterly Clouds matching reference */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-28 top-52 sm:top-56 w-[340px] h-[190px]"
-        >
-          <div className="absolute left-6 top-6 w-48 h-32 rounded-full bg-white/75 blur-xl" />
-          <div className="absolute left-28 top-14 w-44 h-28 rounded-full bg-white/65 blur-xl" />
-          <div className="absolute left-12 top-20 w-64 h-28 rounded-full bg-sky-100/65 blur-2xl" />
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-36 sm:top-44 w-[380px] h-[220px]"
-        >
-          <div className="absolute right-10 top-0 w-40 h-20 rounded-full bg-white/55 blur-xl" />
-          <div className="absolute right-4 top-20 w-56 h-32 rounded-full bg-white/75 blur-xl" />
-          <div className="absolute right-36 top-28 w-44 h-28 rounded-full bg-white/65 blur-xl" />
-          <div className="absolute right-14 top-36 w-64 h-24 rounded-full bg-sky-100/60 blur-2xl" />
+      <section className="relative overflow-hidden sky-hero-canvas -mt-[76px] pt-[118px] sm:pt-[134px] pb-14 sm:pb-16">
+        {/* Photorealistic Volumetric Sky & Cumulus Clouds Backdrop matching reference */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <img
+            src={ASSET_PATHS.skyHeroClouds}
+            alt=""
+            className="w-full h-full object-cover object-top select-none"
+          />
+          <div className="absolute inset-0 sky-hero-fade" />
         </div>
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Centered Chunky Pure-Black Hero Statement */}
-          <div className="text-center max-w-3xl mx-auto space-y-5">
+          <div className="text-center max-w-2xl mx-auto space-y-4">
             <h1 className="font-display text-[40px] sm:text-6xl lg:text-[68px] font-extrabold tracking-[-0.04em] text-[#000000] leading-[1.02]">
               Turn any short video
               <br />
-              into a 100%-match skill
+              into an agent skill
             </h1>
-            <p className="text-base sm:text-lg font-medium text-[#0A0D12]/85 leading-relaxed max-w-xl mx-auto">
-              Upload a clip, extract shots with rea-video, compile SKILL.md, and run it live in
-              Antigravity or any coding agent.
+            <p className="text-base sm:text-lg font-medium text-[#0A0D12]/80 max-w-md mx-auto">
+              Upload a clip. Extract VIDEO.md. Run in Antigravity.
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <button
@@ -257,7 +247,7 @@ export function UploadAnalyzeView({
                 className="tactile-emerald-btn inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm sm:text-base font-bold transition-all whitespace-nowrap"
               >
                 <Upload className="w-4 h-4" />
-                {uploadedVideo ? 'Analyze uploaded clip' : 'Upload short video'}
+                {uploadedVideo ? 'Analyze clip' : 'Upload video'}
               </button>
             </div>
           </div>
@@ -384,13 +374,12 @@ export function UploadAnalyzeView({
                       <div className="w-12 h-12 rounded-2xl bg-[#F6DCAA]/75 border border-[#0A0D12]/10 flex items-center justify-center text-[#0A0D12] shrink-0">
                         <Upload className="w-5 h-5" />
                       </div>
-                      <div className="space-y-1">
+                      <div className="space-y-0.5">
                         <h2 className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-[#0A0D12]">
-                          Drop a short reference clip to reverse-engineer it
+                          Drop a short video clip
                         </h2>
-                        <p className="text-xs sm:text-sm text-slate-600">
-                          Extracts exact shot timings, hex palette, typography, on-screen copy, and
-                          audio stems into a 100%-match skill.
+                        <p className="text-xs sm:text-sm text-slate-500">
+                          MP4, WebM, or MOV · up to 15 MB
                         </p>
                       </div>
                     </div>
@@ -398,7 +387,7 @@ export function UploadAnalyzeView({
                       htmlFor="short-video-upload-input"
                       className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#0A0D12] hover:bg-slate-800 rounded-full cursor-pointer transition-colors whitespace-nowrap shrink-0"
                     >
-                      Choose Short Video
+                      Choose Video
                     </label>
                   </div>
                 ) : (
@@ -519,32 +508,28 @@ export function UploadAnalyzeView({
               <div className="stitched-pocket-grid rounded-t-[24px] rounded-b-[32px] border border-slate-200/95 shadow-[0_20px_48px_rgba(14,34,64,0.10),0_-12px_28px_rgba(14,34,64,0.11)] p-2.5 sm:p-3">
                 <div className="rounded-[22px] border-2 border-dashed border-slate-300/85 p-3.5 sm:p-5">
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div className="bg-white/95 rounded-2xl border border-dashed border-slate-300/90 px-3.5 py-3">
-                      <div className="text-xs font-medium text-slate-500">01. Short Video Input</div>
-                      <div className="mt-1 font-mono text-xs sm:text-sm font-bold text-[#0A0D12]">
-                        MP4 / WebM / MOV
+                    <div className="bg-white/95 rounded-2xl border border-dashed border-slate-300/90 px-3.5 py-2.5">
+                      <div className="text-[11px] font-medium text-slate-500">01 · Upload</div>
+                      <div className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-[#0A0D12]">
+                        Short Clip
                       </div>
                     </div>
-                    <div className="bg-white/95 rounded-2xl border border-dashed border-slate-300/90 px-3.5 py-3">
-                      <div className="text-xs font-medium text-slate-500">
-                        02. rea-video Extraction
-                      </div>
-                      <div className="mt-1 font-mono text-xs sm:text-sm font-bold text-[#0A0D12]">
-                        Shots · Palette · Stems
+                    <div className="bg-white/95 rounded-2xl border border-dashed border-slate-300/90 px-3.5 py-2.5">
+                      <div className="text-[11px] font-medium text-slate-500">02 · Decompose</div>
+                      <div className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-[#0A0D12]">
+                        VIDEO.md
                       </div>
                     </div>
-                    <div className="bg-white/95 rounded-2xl border border-dashed border-slate-300/90 px-3.5 py-3">
-                      <div className="text-xs font-medium text-slate-500">
-                        03. 100%-Match Package
-                      </div>
-                      <div className="mt-1 font-mono text-xs sm:text-sm font-bold text-[#0A0D12]">
-                        SKILL.md + Templates
+                    <div className="bg-white/95 rounded-2xl border border-dashed border-slate-300/90 px-3.5 py-2.5">
+                      <div className="text-[11px] font-medium text-slate-500">03 · Compile</div>
+                      <div className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-[#0A0D12]">
+                        SKILL.md
                       </div>
                     </div>
-                    <div className="bg-white/95 rounded-2xl border border-dashed border-slate-300/90 px-3.5 py-3">
-                      <div className="text-xs font-medium text-slate-500">04. Agent Execution</div>
-                      <div className="mt-1 font-mono text-xs sm:text-sm font-bold text-[#0A0D12]">
-                        Antigravity · Claude · Codex
+                    <div className="bg-white/95 rounded-2xl border border-dashed border-slate-300/90 px-3.5 py-2.5">
+                      <div className="text-[11px] font-medium text-slate-500">04 · Run</div>
+                      <div className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-[#0A0D12]">
+                        Antigravity
                       </div>
                     </div>
                   </div>
@@ -556,39 +541,32 @@ export function UploadAnalyzeView({
       </section>
 
       {/* Main Studio Content Below the Pocket */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 space-y-20">
-        {/* Instant Sample Blueprints echoing the 3 Hero Card Materials (Buttercream, Obsidian, Crisp Paper) */}
-        <section aria-labelledby="sample-clips-heading" className="space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <h2
-                id="sample-clips-heading"
-                className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0A0D12]"
-              >
-                Or start from a pre-analyzed rea-video clip
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 max-w-2xl">
-                Load a complete shot-by-shot blueprint with locked hex colors, typography, and audio
-                stems to test the Skill Builder and Antigravity runner right away.
-              </p>
-            </div>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 space-y-16">
+        {/* Sample Blueprints echoing the 3 Hero Card Materials */}
+        <section aria-labelledby="sample-clips-heading" className="space-y-6">
+          <div className="flex items-end justify-between gap-4">
+            <h2
+              id="sample-clips-heading"
+              className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#0A0D12]"
+            >
+              Try a sample clip
+            </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {PRESET_BLUEPRINTS.map((preset, idx) => {
               const isSelected = activeBlueprint.id === preset.id;
               const theme = SHOWCASE_CARD_THEMES[idx % SHOWCASE_CARD_THEMES.length];
               return (
                 <article
                   key={preset.id}
-                  className={`bg-white rounded-[28px] border overflow-hidden flex flex-col justify-between transition-all ${
+                  className={`bg-white rounded-[26px] border overflow-hidden flex flex-col justify-between transition-all ${
                     isSelected
                       ? 'border-[#1B7D52] ring-2 ring-[#1B7D52]/20 shadow-[0_12px_28px_rgba(14,34,64,0.08)]'
                       : 'border-slate-200/90 hover:border-slate-300 shadow-[0_4px_16px_rgba(14,34,64,0.04)]'
                   }`}
                 >
-                  {/* Tactile Card Header echoing the hero card stack */}
-                  <div className={`${theme.headerBg} ${theme.headerText} px-6 pt-5 pb-4 space-y-3`}>
+                  <div className={`${theme.headerBg} ${theme.headerText} px-5 pt-4 pb-4 space-y-2.5`}>
                     <div className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums opacity-85">
                       <span>
                         {preset.shots.length} shots · {preset.sourceFps} fps
@@ -608,28 +586,25 @@ export function UploadAnalyzeView({
                         />
                       </div>
                     </div>
-                    <h3 className="text-xl font-extrabold tracking-tight">{preset.title}</h3>
+                    <h3 className="text-lg font-extrabold tracking-tight">{preset.title}</h3>
                   </div>
 
-                  <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
-                    <p className="text-sm text-slate-600 leading-relaxed">{preset.summary}</p>
-                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                      <span className="font-mono text-xs text-slate-500 truncate">
-                        {preset.sourceFile}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={`Load ${preset.title} blueprint`}
-                        onClick={() => {
-                          onSelectSamplePreset(preset);
-                          onNavigate('deconstructor');
-                        }}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#1B7D52] hover:text-[#156541] whitespace-nowrap shrink-0"
-                      >
-                        Load Blueprint
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                  <div className="p-5 flex items-center justify-between gap-3">
+                    <span className="font-mono text-xs text-slate-500 truncate">
+                      {preset.sourceFile}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Load ${preset.title} blueprint`}
+                      onClick={() => {
+                        onSelectSamplePreset(preset);
+                        onNavigate('deconstructor');
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#1B7D52] hover:text-[#156541] whitespace-nowrap shrink-0"
+                    >
+                      Open
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </article>
               );
@@ -637,96 +612,75 @@ export function UploadAnalyzeView({
           </div>
         </section>
 
-        {/* Remotion vs HyperFrames Comparison Matrix */}
+        {/* Compact Render Engines Picker (Remotion vs HyperFrames) */}
         <section aria-labelledby="engine-compare-heading" className="space-y-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-2">
-              <h2
-                id="engine-compare-heading"
-                className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0A0D12]"
-              >
-                Compile into Remotion, HyperFrames, or both
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Every uploaded short video compiles cleanly to either React-based Remotion or
-                zero-bundler Apache 2.0 HyperFrames.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => onStartWithEngine('remotion')}
-                className="tactile-pill inline-flex items-center gap-2 px-4 py-2 text-sm font-bold text-[#0A0D12] hover:border-[#1B7D52] hover:text-[#1B7D52] rounded-full transition-colors whitespace-nowrap"
-              >
-                <Layers className="w-4 h-4" />
-                Build Remotion Skill
-              </button>
-              <button
-                type="button"
-                onClick={() => onStartWithEngine('hyperframes')}
-                className="tactile-pill inline-flex items-center gap-2 px-4 py-2 text-sm font-bold text-[#0A0D12] hover:border-[#1B7D52] hover:text-[#1B7D52] rounded-full transition-colors whitespace-nowrap"
-              >
-                <Terminal className="w-4 h-4" />
-                Build HyperFrames Skill
-              </button>
-            </div>
-          </div>
+          <h2
+            id="engine-compare-heading"
+            className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#0A0D12]"
+          >
+            Choose your render engine
+          </h2>
 
-          <div className="bg-white border border-slate-200/90 rounded-[28px] overflow-hidden shadow-[0_4px_16px_rgba(14,34,64,0.04)]">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-[#F8FBFE]">
-                    <th className="py-4 px-6 text-xs font-bold text-slate-600 w-48">
-                      Specification
-                    </th>
-                    <th className="py-4 px-6 text-xs font-bold text-[#0A0D12]">
-                      Remotion (React + TypeScript)
-                    </th>
-                    <th className="py-4 px-6 text-xs font-bold text-[#0A0D12]">
-                      HyperFrames (HTML + CSS + GSAP)
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 text-sm">
-                  {ENGINE_COMPARISON_ROWS.map((row) => (
-                    <tr key={row.dimension} className="hover:bg-[#F8FBFE]/80 transition-colors">
-                      <td className="py-4 px-6 font-bold text-[#0A0D12] align-top">
-                        {row.dimension}
-                      </td>
-                      <td
-                        className={`py-4 px-6 text-slate-600 align-top ${
-                          row.dimension === 'CLI Render Command'
-                            ? 'font-mono text-xs text-[#0A0D12]'
-                            : ''
-                        }`}
-                      >
-                        {row.remotion}
-                      </td>
-                      <td
-                        className={`py-4 px-6 text-slate-600 align-top ${
-                          row.dimension === 'CLI Render Command'
-                            ? 'font-mono text-xs text-[#0A0D12]'
-                            : ''
-                        }`}
-                      >
-                        {row.hyperframes}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="bg-white border border-slate-200/90 rounded-[26px] p-6 flex flex-col justify-between gap-5 shadow-[0_4px_16px_rgba(14,34,64,0.04)]">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xl font-extrabold text-[#0A0D12]">Remotion</h3>
+                  <span className="font-mono text-xs text-slate-500">React + TSX</span>
+                </div>
+                <p className="text-sm text-slate-600">
+                  Best for data charts, UI mockups, and typed React templates.
+                </p>
+                <div className="pt-2 font-mono text-xs text-slate-500 bg-[#F6FAFE] rounded-xl px-3.5 py-2 border border-slate-200/80 truncate">
+                  {ENGINE_COMPARISON_ROWS[5].remotion}
+                </div>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => onStartWithEngine('remotion')}
+                  className="tactile-pill inline-flex items-center gap-2 px-4 py-2 text-sm font-bold text-[#0A0D12] hover:border-[#1B7D52] hover:text-[#1B7D52] rounded-full transition-colors whitespace-nowrap"
+                >
+                  <Layers className="w-4 h-4" />
+                  Build Remotion Skill
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white border border-slate-200/90 rounded-[26px] p-6 flex flex-col justify-between gap-5 shadow-[0_4px_16px_rgba(14,34,64,0.04)]">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xl font-extrabold text-[#0A0D12]">HyperFrames</h3>
+                  <span className="font-mono text-xs text-slate-500">HTML + GSAP · Apache 2.0</span>
+                </div>
+                <p className="text-sm text-slate-600">
+                  Best for kinetic type, motion cards, and zero-bundler agent edits.
+                </p>
+                <div className="pt-2 font-mono text-xs text-slate-500 bg-[#F6FAFE] rounded-xl px-3.5 py-2 border border-slate-200/80 truncate">
+                  {ENGINE_COMPARISON_ROWS[5].hyperframes}
+                </div>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => onStartWithEngine('hyperframes')}
+                  className="tactile-pill inline-flex items-center gap-2 px-4 py-2 text-sm font-bold text-[#0A0D12] hover:border-[#1B7D52] hover:text-[#1B7D52] rounded-full transition-colors whitespace-nowrap"
+                >
+                  <Terminal className="w-4 h-4" />
+                  Build HyperFrames Skill
+                </button>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Studio Preview & Try Agent Band */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-5 rounded-[28px] overflow-hidden border border-slate-200/90 bg-white min-h-[240px] shadow-[0_4px_16px_rgba(14,34,64,0.05)]">
+        {/* Compact Studio Preview & Try Agent Band */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-5 rounded-[26px] overflow-hidden border border-slate-200/90 bg-white min-h-[210px] shadow-[0_4px_16px_rgba(14,34,64,0.05)]">
             {heroImgFailed ? (
               <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[#F6DCAA]/40">
                 <Film className="w-8 h-8 text-slate-500 mb-2" />
-                <p className="text-xs text-slate-600">rea-video shot-to-skill workflow</p>
+                <p className="text-xs text-slate-600">rea-video workflow</p>
               </div>
             ) : (
               <img
@@ -738,19 +692,16 @@ export function UploadAnalyzeView({
               />
             )}
           </div>
-          <div className="lg:col-span-7 bg-[#F6DCAA] border-2 border-[#0A0D12]/10 rounded-[28px] p-7 sm:p-9 flex flex-col justify-between space-y-6 shadow-[0_8px_26px_rgba(14,34,64,0.06)]">
-            <div className="space-y-3">
-              <p className="text-xs font-bold text-[#0A0D12]/70">
+          <div className="lg:col-span-7 bg-[#F6DCAA] border-2 border-[#0A0D12]/10 rounded-[26px] p-7 sm:p-8 flex flex-col justify-between space-y-5 shadow-[0_8px_26px_rgba(14,34,64,0.06)]">
+            <div className="space-y-2">
+              <p className="text-xs font-bold text-[#0A0D12]/65">
                 Antigravity · Claude Code · Codex · Cursor
               </p>
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0A0D12]">
-                Test your compiled SKILL.md right here before installing it.
+                Test your SKILL.md live.
               </h2>
-              <p className="text-sm sm:text-base text-[#0A0D12]/80 leading-relaxed">
-                Open <span className="font-bold text-[#0A0D12]">Try Agent</span> to run your
-                compiled <span className="font-mono font-semibold text-[#0A0D12]">SKILL.md</span>{' '}
-                either as a 100% exact clone of your uploaded video or adapted to a brand-new
-                product brief—with a live sandboxed animation preview side-by-side.
+              <p className="text-sm sm:text-base text-[#0A0D12]/80">
+                Clone the clip or remix it for a new brief with instant preview.
               </p>
             </div>
             <div>
@@ -759,7 +710,7 @@ export function UploadAnalyzeView({
                 onClick={() => onNavigate('try-agent')}
                 className="tactile-emerald-btn inline-flex items-center gap-2 px-7 py-3 text-sm font-bold rounded-full transition-all whitespace-nowrap"
               >
-                Open Agent Playground
+                Open Playground
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

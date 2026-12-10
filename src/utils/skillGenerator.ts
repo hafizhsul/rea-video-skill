@@ -6,10 +6,18 @@ import type {
   VideoBlueprint,
 } from '../types/reavideo';
 import {
+  computeMadeMix,
   formatTimecode,
   getBlueprintDuration,
+  getBlueprintVerdict,
+  getRealAssetsNeeded,
   getTotalFrames,
   normalizeShots,
+  serializeCaptionsSrt,
+  serializeRemakeMd,
+  serializeRhythmMd,
+  serializeTimelineMd,
+  serializeVideoMd,
 } from './videoMdParser';
 
 export function parseResolution(resolution: AspectPreset): { width: number; height: number } {
@@ -96,12 +104,12 @@ function buildSkillMarkdown(blueprint: VideoBlueprint, config: SkillConfig): str
   let stepNum = 1;
   if (config.stages.runReaVideoSplit) {
     enabledSteps.push(
-      `${stepNum++}. **Deconstruct Source Video**: Run \`rea-video analyze <input.mp4> --out ./workspace\` to detect shot cuts, classify each segment, and separate \`voice\`, \`music\`, and \`sfx\` audio stems into \`VIDEO.md\`.`
+      `${stepNum++}. **Decompose & Review Source Video**: Run \`rea-video decompose <input.mp4> -o out/ref --vlm --lang en\` followed by \`rea-video summary out/ref/breakdown.json\`. For any low-confidence shot flagged \`review\`, visually inspect \`shots/shot_XXX.jpg\` and merge corrections with \`rea-video apply-review out/ref --by agent\`.`
     );
   }
   if (config.stages.parseVideoMdSchema) {
     enabledSteps.push(
-      `${stepNum++}. **Lock 100% Timing & Visual Schema**: Load \`references/shot-schema.json\` to lock exact frame offsets (\`${totalFrames} frames @ ${config.fps} fps\`), extracted palette hex tokens, and on-screen copy.`
+      `${stepNum++}. **Read Layered VIDEO.md Package**: Read \`VIDEO.md\` (card + verdict + map) first, then \`video/rhythm.md\` (exact \`@frame\` cut points across \`${totalFrames} frames @ ${config.fps} fps\`) and \`references/shot-schema.json\` without dumping raw \`breakdown.json\`.`
     );
   }
   if (config.stages.generateEngineCode) {
@@ -112,17 +120,17 @@ function buildSkillMarkdown(blueprint: VideoBlueprint, config: SkillConfig): str
           ? '`templates/Composition.tsx`'
           : '`templates/Composition.tsx` and `templates/index.html`';
     enabledSteps.push(
-      `${stepNum++}. **Generate 1:1 Renderer Code**: Author ${templateRef} matching every shot's exact start/end frame, palette, typography, on-screen text, and camera motion.`
+      `${stepNum++}. **Rebuild Shots by Production Route**: Author ${templateRef} using exact \`@frame\` timings from \`video/rhythm.md\` (never rounded seconds, never copy source pixels). Keep real screen captures / live footage listed in \`VIDEO.md\` as supplied assets in \`remake/mine.json\`.`
     );
   }
   if (config.stages.verifyPreviewFrames) {
     enabledSteps.push(
-      `${stepNum++}. **Inspect Verification Stills**: Render one mid-shot PNG per scene and compare against the reference frames to eliminate layout drift, clipping, or color mismatch.`
+      `${stepNum++}. **Inspect Verification Stills**: Render mid-shot verification PNGs at each \`@frame\` midpoint and compare palette, typography, and layout against the reference frames.`
     );
   }
   if (config.stages.muxSeparatedAudio) {
     enabledSteps.push(
-      `${stepNum++}. **Encode & Mux Stems**: Execute \`bash scripts/run-pipeline.sh\` to encode \`${width}x${height}\` H.264 video and mux separated audio stems normalized to -14 LUFS.`
+      `${stepNum++}. **Assemble & Mux Stems**: Execute \`bash scripts/run-pipeline.sh\` (or \`rea-video assemble out/ref/breakdown.json out/ref/remake/results.json --overlays\`) to encode \`${width}x${height}\` H.264 video with \`stems/vocals.wav\`, \`stems/music.wav\`, and \`sfx/\` normalized to -14 LUFS.`
     );
   }
 
@@ -199,12 +207,24 @@ function buildSkillMarkdown(blueprint: VideoBlueprint, config: SkillConfig): str
     '',
     engineRules,
     '',
-    '## Visual QA & 1:1 Match Checklist',
+    '## Visual QA & rea-video Guardrails (Never Do)',
     '',
-    '- Confirm total rendered frame count matches `VIDEO.md` duration within +/- 1 frame.',
-    '- Verify background, foreground, and accent hex tokens match the reference frames exactly.',
-    '- Verify every shot displays its transcribed `On-Screen Copy` with zero clipping or overflow.',
-    '- Confirm separated audio stems (`voice`, `music`, `sfx`) align cleanly with shot boundaries at -14 LUFS.',
+    '- Never judge production method by art style alone—verify frame cadence, geometry stability, and motion evidence.',
+    '- Never treat text inside a `coded-motion` frame as a separate subtitle overlay; that text is part of the coded scene itself.',
+    '- Never mark real user-supplied assets (screen recordings, product photos) as AI-generated.',
+    '- Schedule Remotion `<Sequence>` and HyperFrames keyframes strictly by `@frame` numbers in `video/rhythm.md`, within +/- 1 frame of `VIDEO.md`.',
+    '- Confirm separated audio stems (`stems/vocals.wav`, `stems/music.wav`, `sfx/`) align cleanly at -14 LUFS.',
+    '',
+    '## Upstream `JuneYaooo/rea-video` Plugin Install',
+    '',
+    '```bash',
+    '# Antigravity',
+    'npx skills add JuneYaooo/rea-video -g -a antigravity -y',
+    '# Claude Code',
+    'claude plugin marketplace add JuneYaooo/rea-video && claude plugin install rea-video@rea-video',
+    '# Codex',
+    'codex plugin marketplace add JuneYaooo/rea-video && codex plugin add rea-video@rea-video',
+    '```',
     '',
   ].join('\n');
 }
@@ -446,8 +466,10 @@ function buildPipelineScript(blueprint: VideoBlueprint, config: SkillConfig): st
 
   if (config.stages.runReaVideoSplit) {
     lines.push(
-      'echo "[1/4] Running rea-video shot & audio stem analysis..."',
-      'rea-video analyze "$INPUT_VIDEO" --out "$WORK_DIR"',
+      'echo "[1/4] Running rea-video decompose & VIDEO.md validation..."',
+      'rea-video decompose "$INPUT_VIDEO" -o "$WORK_DIR" --vlm --lang en',
+      'rea-video summary "$WORK_DIR/breakdown.json"',
+      'rea-video videomd "$WORK_DIR" --check || true',
       ''
     );
   }
@@ -563,21 +585,148 @@ function buildShotSchemaJson(blueprint: VideoBlueprint, config: SkillConfig): st
   );
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function buildReportHtml(blueprint: VideoBlueprint, config: SkillConfig): string {
+  const duration = getBlueprintDuration(blueprint);
+  const mix = computeMadeMix(blueprint);
+  const verdict = getBlueprintVerdict(blueprint);
+  const realAssets = getRealAssetsNeeded(blueprint);
+  const shots = normalizeShots(blueprint.shots);
+
+  const shotRows = shots
+    .map((shot) => {
+      const fStart = Math.round(shot.startSec * config.fps);
+      const fEnd = Math.round(shot.endSec * config.fps);
+      const confPct = Math.round((shot.confidence ?? 0.92) * 100);
+      return `<tr>
+        <td>#${String(shot.index).padStart(2, '0')}</td>
+        <td class="mono">${formatTimecode(shot.startSec)}–${formatTimecode(shot.endSec)}<br><small>@${fStart}–@${fEnd}</small></td>
+        <td><strong>${escapeHtml(shot.title)}</strong><br><small>${escapeHtml(shot.visualPrompt)}</small></td>
+        <td>${escapeHtml(shot.onScreenText)}</td>
+        <td>${escapeHtml(shot.shotClass)} (${confPct}%)</td>
+        <td>${escapeHtml(shot.evidence ?? shot.cameraMotion)}</td>
+        <td class="mono">${config.engine === 'hybrid' ? shot.recommendedEngine : config.engine}</td>
+      </tr>`;
+    })
+    .join('\n');
+
+  const mixBadges = mix
+    .map(
+      (m) =>
+        `<span class="chip">${escapeHtml(m.label)}: <strong>${m.percent}%</strong> (${m.seconds}s)</span>`
+    )
+    .join('');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>rea-video Report — ${escapeHtml(blueprint.title)}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #0a0d12; background: #f6fafe; margin: 0; padding: 36px 24px; }
+    .wrap { max-width: 1040px; margin: 0 auto; background: #fff; border: 1px solid #dbe4ee; border-radius: 20px; padding: 32px; }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    h2 { margin: 28px 0 10px; font-size: 18px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+    .verdict { background: #f6dcaa; border-radius: 14px; padding: 14px 18px; font-weight: 600; margin: 16px 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .chip { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 4px 12px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.2); vertical-align: middle; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="mono" style="color:#1b7d52;font-weight:700;">rea-video Two-Part Report · VIDEO.md/1.0</div>
+    <h1>${escapeHtml(blueprint.title)}</h1>
+    <p style="color:#475569;margin-top:4px;">Source: <span class="mono">${escapeHtml(blueprint.sourceFile)}</span> · ${shots.length} shots · ${duration.toFixed(1)}s @ ${config.fps} fps · ${config.resolution}</p>
+    <div class="verdict">${escapeHtml(verdict)}</div>
+    <div class="chips">${mixBadges}</div>
+
+    <h2>Part 1 · Breakdown &amp; Locked Visual Tokens</h2>
+    <p>
+      <span class="swatch" style="background:${blueprint.visualStyle.backgroundHex}"></span>BG <span class="mono">${blueprint.visualStyle.backgroundHex}</span> &nbsp;
+      <span class="swatch" style="background:${blueprint.visualStyle.foregroundHex}"></span>FG <span class="mono">${blueprint.visualStyle.foregroundHex}</span> &nbsp;
+      <span class="swatch" style="background:${config.brandAccent}"></span>Accent <span class="mono">${config.brandAccent}</span>
+    </p>
+    <p><strong>Typography:</strong> ${escapeHtml(blueprint.visualStyle.typographyStyle)}<br/><strong>Audio:</strong> ${blueprint.audio.bpm} BPM (${escapeHtml(blueprint.audio.musicalKey)}) · ${escapeHtml(blueprint.audio.voiceStyle)}</p>
+
+    <h2>Shot-by-Shot Evidence Table</h2>
+    <table>
+      <thead><tr><th>#</th><th>Time / @Frame</th><th>Visual &amp; Prompt</th><th>On-Screen Text</th><th>Made~</th><th>Evidence / Motion</th><th>Route</th></tr></thead>
+      <tbody>${shotRows}</tbody>
+    </table>
+
+    <h2>Part 2 · Remake Plan &amp; Real Assets to Supply</h2>
+    <ul>${realAssets.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>
+    <p>Install this skill pack into <span class="mono">${escapeHtml(getInstallDirectory(config.runtime, config.skillName))}</span> and follow <span class="mono">video/rhythm.md</span> + <span class="mono">SKILL.md</span> to render <span class="mono">out/final.mp4</span>.</p>
+  </div>
+</body>
+</html>
+`;
+}
+
 export function generateSkillBundle(
   blueprint: VideoBlueprint,
   config: SkillConfig
 ): GeneratedSkillFile[] {
+  const engineLabel =
+    config.engine === 'remotion'
+      ? 'Remotion'
+      : config.engine === 'hyperframes'
+        ? 'HyperFrames'
+        : 'Hybrid Remotion + HyperFrames';
+
   const files: GeneratedSkillFile[] = [
     {
       path: 'SKILL.md',
       language: 'markdown',
-      description: '100%-fidelity agent skill entrypoint with YAML frontmatter, visual tokens, and shot table.',
+      description: 'Authentic rea-video + code-render agent skill entrypoint with YAML frontmatter, @frame rules, and guardrails.',
       content: buildSkillMarkdown(blueprint, config),
+    },
+    {
+      path: 'VIDEO.md',
+      language: 'markdown',
+      description: 'Layer 1–2 VIDEO.md card with made_mix, verdict, package map, visual tokens, and real assets list.',
+      content: serializeVideoMd(blueprint),
+    },
+    {
+      path: 'video/timeline.md',
+      language: 'markdown',
+      description: 'Layer 3 compact per-shot timeline (seen, camera, overlay, made~, remake, flag).',
+      content: serializeTimelineMd(blueprint),
+    },
+    {
+      path: 'video/rhythm.md',
+      language: 'markdown',
+      description: 'Layer 4 cutting pace, transition types, and exact @frame keyframe timings for code renderers.',
+      content: serializeRhythmMd(blueprint, config.fps),
+    },
+    {
+      path: 'video/remake.md',
+      language: 'markdown',
+      description: 'Part 2 remake plan split by shot route plus remake/intent.yaml swap template.',
+      content: serializeRemakeMd(blueprint, engineLabel),
+    },
+    {
+      path: 'packaging/captions.srt',
+      language: 'markdown',
+      description: 'Timed SRT subtitles/on-screen captions extracted from shot boundaries.',
+      content: serializeCaptionsSrt(blueprint),
     },
     {
       path: 'scripts/run-pipeline.sh',
       language: 'bash',
-      description: 'Automated shell workflow chaining rea-video, headless render, and FFmpeg audio muxing.',
+      description: 'Automated shell workflow chaining rea-video decompose, headless render, and FFmpeg stem muxing.',
       content: buildPipelineScript(blueprint, config),
     },
   ];
@@ -586,7 +735,7 @@ export function generateSkillBundle(
     files.push({
       path: 'templates/Composition.tsx',
       language: 'tsx',
-      description: 'Frame-accurate Remotion React/TypeScript composition locked to VIDEO.md tokens.',
+      description: 'Frame-accurate Remotion React/TypeScript composition locked to VIDEO.md @frame timings.',
       content: buildRemotionComposition(blueprint, config),
     });
   }
@@ -600,12 +749,20 @@ export function generateSkillBundle(
     });
   }
 
-  files.push({
-    path: 'references/shot-schema.json',
-    language: 'json',
-    description: 'Machine-readable manifest of visual tokens, shot timings, frame offsets, and stem flags.',
-    content: buildShotSchemaJson(blueprint, config),
-  });
+  files.push(
+    {
+      path: 'references/shot-schema.json',
+      language: 'json',
+      description: 'Machine-readable manifest of visual tokens, shot timings, @frame offsets, and stem flags.',
+      content: buildShotSchemaJson(blueprint, config),
+    },
+    {
+      path: 'report.html',
+      language: 'html',
+      description: 'Human-readable two-part rea-video breakdown & remake report (open directly in browser or print to PDF).',
+      content: buildReportHtml(blueprint, config),
+    }
+  );
 
   return files;
 }

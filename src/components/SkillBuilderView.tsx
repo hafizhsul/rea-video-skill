@@ -182,18 +182,15 @@ export function SkillBuilderView({
       {/* Compact Sky Header Band */}
       <div className="sky-header-band -mt-[76px] pt-[102px] pb-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-[#0A0D12]/75">
-              Active Blueprint: {blueprint.title} · {stats.shotCount} shots ·{' '}
-              {stats.durationSec.toFixed(1)}s · {stats.totalFrames} frames @ {config.fps} fps
+          <div className="space-y-1">
+            <p className="text-xs font-mono font-semibold text-[#0A0D12]/70">
+              {blueprint.title} · {stats.shotCount} shots · {stats.totalFrames}f @ {config.fps} fps
             </p>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#000000]">
-              AI Agent Skill Compiler
+              Skill Builder
             </h1>
-            <p className="text-sm sm:text-base text-[#0A0D12]/80 max-w-2xl">
-              Configure your target coding agent and video engine to compile a complete,
-              100%-match <span className="font-mono font-semibold text-[#000000]">SKILL.md</span>{' '}
-              package ready for Antigravity, Claude Code, Codex, or Cursor.
+            <p className="text-sm text-[#0A0D12]/75">
+              Compile <span className="font-mono font-semibold">SKILL.md</span> + <span className="font-mono font-semibold">VIDEO.md</span> for your agent.
             </p>
           </div>
 

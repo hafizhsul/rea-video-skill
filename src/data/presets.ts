@@ -1,6 +1,7 @@
 import type { SkillConfig, VideoBlueprint, WorkflowBlueprint } from '../types/reavideo';
 
 export const ASSET_PATHS = {
+  skyHeroClouds: '/src/assets/images/sky_hero_clouds_1796850174525.jpg',
   heroStudio: '/src/assets/images/hero_pipeline_studio_1796845510100.jpg',
   motionFrame: '/src/assets/images/preview_motion_frame_1796845508724.jpg',
   studioDesk: '/src/assets/images/preview_studio_desk_1796845513731.jpg',
@@ -187,9 +188,9 @@ export const PRESET_BLUEPRINTS: VideoBlueprint[] = [
         shotClass: 'screen-recording',
         cadenceFps: 30,
         cameraMotion: 'Gentle 1.08x push-in toward active terminal command line',
-        onScreenText: 'rea-video analyze reference.mp4 --out ./work',
+        onScreenText: 'rea-video decompose reference.mp4 -o out/ref --vlm',
         visualPrompt:
-          'Dark charcoal terminal window (#0F172A) with JetBrains Mono text typing rea-video analyze reference.mp4 --out ./work.',
+          'Dark charcoal terminal window (#0F172A) with JetBrains Mono text typing rea-video decompose reference.mp4 -o out/ref --vlm.',
         audioCue: 'Keystroke cadence + narrator introducing problem',
         hasVoice: true,
         hasMusic: true,
@@ -404,11 +405,11 @@ export const WORKFLOW_BLUEPRINTS: WorkflowBlueprint[] = [
       {
         id: 'w0-s1',
         order: 1,
-        title: 'Analyze Uploaded Short Video',
+        title: 'Decompose Uploaded Short Video',
         actor: 'rea-video',
-        command: 'rea-video analyze ./input/short_clip.mp4 --out ./workspace',
-        artifact: 'workspace/VIDEO.md + visual tokens + audio stems',
-        summary: 'Extracts shot cuts, on-screen copy, dominant hex palette, and audio stem timings.',
+        command: 'rea-video decompose ./input/short_clip.mp4 -o out/ref --vlm --lang en',
+        artifact: 'out/ref/VIDEO.md + video/{timeline,rhythm,remake}.md + report.html',
+        summary: 'Extracts shot cuts, made_mix percentages, @frame rhythm, on-screen captions (SRT), and audio stems.',
       },
       {
         id: 'w0-s2',
@@ -456,11 +457,11 @@ export const WORKFLOW_BLUEPRINTS: WorkflowBlueprint[] = [
       {
         id: 'w1-s1',
         order: 1,
-        title: 'Split Shots & Separate Stems',
+        title: 'Decompose Shots & Separate Stems',
         actor: 'rea-video',
-        command: 'rea-video analyze ./input/reference.mp4 --out ./workspace/analysis',
-        artifact: 'workspace/analysis/VIDEO.md + stems/{voice,music,sfx}.wav',
-        summary: 'Detects hard/soft shot cuts, extracts BPM/key, and separates voice, music, and SFX stems.',
+        command: 'rea-video decompose ./input/reference.mp4 -o out/ref --vlm --lang en',
+        artifact: 'out/ref/VIDEO.md + video/rhythm.md + stems/{vocals,music}.wav',
+        summary: 'Detects hard/soft shot cuts with @frame markers, extracts BPM/key, and separates vocals, music, and SFX.',
       },
       {
         id: 'w1-s2',
@@ -511,9 +512,9 @@ export const WORKFLOW_BLUEPRINTS: WorkflowBlueprint[] = [
         order: 1,
         title: 'Classify Every Shot by Production Type',
         actor: 'rea-video',
-        command: 'rea-video analyze ./input/benchmark.mp4 --classify-shots --out ./workspace',
-        artifact: 'workspace/VIDEO.md (5 shot classes tagged)',
-        summary: 'Tags each shot as coded-motion, screen-recording, 3d-render, ai-generated, or live-action.',
+        command: 'rea-video decompose ./input/benchmark.mp4 -o out/ref --vlm --lang en && rea-video summary out/ref/breakdown.json',
+        artifact: 'out/ref/VIDEO.md (made_mix % + per-shot confidence & evidence)',
+        summary: 'Tags each shot as code_render, screen_capture, cg_3d, ai_video, or live_action with review flags.',
       },
       {
         id: 'w3-s2',

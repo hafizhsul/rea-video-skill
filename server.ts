@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, Type } from '@google/genai';
@@ -77,17 +78,17 @@ app.post('/api/analyze-video', async (req, res) => {
     const ai = getGeminiClient();
 
     const analysisPrompt = [
-      'You are rea-video, a forensic video reverse-engineering engine.',
-      'Analyze the attached short video frame-by-frame and audio-track-by-audio-track so an AI coding agent (Antigravity, Claude Code, Codex, Cursor) can recreate it with 100% visual, typographic, color, timing, and motion fidelity in Remotion or HyperFrames.',
+      'You are JuneYaooo/rea-video, an open-source forensic video reverse-engineering engine that emits layered VIDEO.md breakdowns.',
+      'Analyze the attached short video frame-by-frame and audio-track-by-audio-track so an AI coding agent (Antigravity, Claude Code, Codex, Cursor) can inspect how every shot was made and remake it with 100% fidelity in Remotion or HyperFrames.',
       durationSec ? `Measured video duration: ${durationSec.toFixed(2)} seconds.` : '',
       width && height ? `Measured pixel resolution: ${width}x${height}.` : '',
-      'Requirements:',
-      '1. Split the video into contiguous, non-overlapping shot segments covering 0.0s to the end.',
-      '2. For each shot, classify shotClass strictly as one of: coded-motion, screen-recording, 3d-render, ai-generated, live-action.',
-      '3. Transcribe exact visible on-screen text/headlines/captions for every shot in onScreenText.',
-      '4. Extract exact dominant hex colors (#RRGGBB) for backgroundHex, foregroundHex, and accentHex, plus typographyStyle, layoutRhythm, and transitionStyle.',
-      '5. Describe cameraMotion, visualPrompt (specific enough for 1:1 code recreation), audioCue, BPM, musicalKey, and active stems (hasVoice, hasMusic, hasSfx).',
-      '6. Recommend remotion or hyperframes per shot.',
+      'Strict rea-video Rules:',
+      '1. Split the video into contiguous, non-overlapping shot segments covering 0.0s to the end. Never merge distinct shots.',
+      '2. For each shot, classify shotClass strictly as one of: coded-motion, screen-recording, 3d-render, ai-generated, live-action. Provide confidence (0.0-1.0), concrete visual evidence (e.g., frame cadence, vector crispness, UI HUD, texture drift), transitionType (hard_cut, dissolve, fade, slide, zoom, whip, flash), and needsReview (true if uncertain).',
+      '3. Provide a crisp one-line verdict summarizing production mix %, caption style, and audio beat sync; list castAndScenes, realAssetsNeeded (real screen captures, product photos, or live clips the user must supply—never label them AI), and any uncertainPoints.',
+      '4. Transcribe exact visible on-screen text/headlines/captions for every shot in onScreenText.',
+      '5. Extract exact dominant hex colors (#RRGGBB) for backgroundHex, foregroundHex, and accentHex, plus typographyStyle, layoutRhythm, and transitionStyle.',
+      '6. Describe cameraMotion, visualPrompt (specific enough for 1:1 code or prompt recreation), audioCue, BPM, musicalKey, active stems (hasVoice, hasMusic, hasSfx), and recommendedEngine (remotion or hyperframes).',
     ]
       .filter(Boolean)
       .join('\n');
@@ -112,6 +113,16 @@ app.post('/api/analyze-video', async (req, res) => {
           properties: {
             title: { type: Type.STRING },
             summary: { type: Type.STRING },
+            verdict: { type: Type.STRING },
+            castAndScenes: { type: Type.STRING },
+            realAssetsNeeded: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING },
+            },
+            uncertainPoints: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING },
+            },
             aspectRatio: { type: Type.STRING },
             sourceFps: { type: Type.NUMBER },
             visualStyle: {
@@ -153,6 +164,10 @@ app.post('/api/analyze-video', async (req, res) => {
                   startSec: { type: Type.NUMBER },
                   endSec: { type: Type.NUMBER },
                   shotClass: { type: Type.STRING },
+                  confidence: { type: Type.NUMBER },
+                  evidence: { type: Type.STRING },
+                  transitionType: { type: Type.STRING },
+                  needsReview: { type: Type.BOOLEAN },
                   cadenceFps: { type: Type.NUMBER },
                   cameraMotion: { type: Type.STRING },
                   onScreenText: { type: Type.STRING },
@@ -168,6 +183,10 @@ app.post('/api/analyze-video', async (req, res) => {
                   'startSec',
                   'endSec',
                   'shotClass',
+                  'confidence',
+                  'evidence',
+                  'transitionType',
+                  'needsReview',
                   'cadenceFps',
                   'cameraMotion',
                   'onScreenText',
@@ -181,7 +200,7 @@ app.post('/api/analyze-video', async (req, res) => {
               },
             },
           },
-          required: ['title', 'summary', 'aspectRatio', 'sourceFps', 'visualStyle', 'audio', 'shots'],
+          required: ['title', 'summary', 'verdict', 'aspectRatio', 'sourceFps', 'visualStyle', 'audio', 'shots'],
         },
       },
     });
@@ -328,13 +347,40 @@ app.post('/api/try-skill', async (req, res) => {
 
 async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
+  const disableHmr = process.env.DISABLE_HMR === 'true';
+  const httpServer = http.createServer(app);
 
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: disableHmr ? false : { server: httpServer },
+        ws: disableHmr ? false : { server: httpServer },
+      },
       appType: 'spa',
     });
+
+    if (disableHmr) {
+      app.get('/@vite/client', async (_req, res, next) => {
+        try {
+          const result = await vite.transformRequest('/@vite/client');
+          if (!result?.code) {
+            next();
+            return;
+          }
+          const patched = result.code.replace(
+            /transport\.connect\([^;]*\);/g,
+            '/* HMR WebSocket disabled via DISABLE_HMR=true */'
+          );
+          res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+          res.send(patched);
+        } catch (err) {
+          next(err);
+        }
+      });
+    }
+
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
@@ -349,7 +395,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`ReaVideo Skills server running at http://localhost:${PORT}`);
   });
 }

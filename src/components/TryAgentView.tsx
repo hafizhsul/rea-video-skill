@@ -175,18 +175,15 @@ export function TryAgentView({
       {/* Compact Sky Header Band */}
       <div className="sky-header-band -mt-[76px] pt-[102px] pb-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-[#0A0D12]/75">
-              Active Skill: {sanitizeSkillSlug(config.skillName)} · Target: {config.runtime} · Engine:{' '}
-              {config.engine}
+          <div className="space-y-1">
+            <p className="text-xs font-mono font-semibold text-[#0A0D12]/70">
+              {sanitizeSkillSlug(config.skillName)} · {config.runtime} · {config.engine}
             </p>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#000000]">
-              Try Skill in Antigravity or Another AI Agent
+              Try Agent Playground
             </h1>
-            <p className="text-sm sm:text-base text-[#0A0D12]/80 max-w-2xl">
-              Test your compiled <span className="font-mono font-semibold text-[#000000]">SKILL.md</span>{' '}
-              right here to verify 100%-match recreation—or install the ZIP pack directly into
-              Antigravity, Claude Code, Codex, or Cursor.
+            <p className="text-sm text-[#0A0D12]/75">
+              Run your <span className="font-mono font-semibold">SKILL.md</span> live or export to Antigravity, Claude Code, Codex, or Cursor.
             </p>
           </div>
 

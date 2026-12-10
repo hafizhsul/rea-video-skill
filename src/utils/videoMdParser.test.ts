@@ -3,9 +3,13 @@ import assert from 'node:assert/strict';
 import { PRESET_BLUEPRINTS } from '../data/presets';
 import {
   calculateBlueprintStats,
+  computeMadeMix,
   formatTimecode,
   parseTimecode,
   parseVideoMd,
+  serializeCaptionsSrt,
+  serializeRhythmMd,
+  serializeTimelineMd,
   serializeVideoMd,
 } from './videoMdParser';
 
@@ -23,6 +27,8 @@ test('serializeVideoMd and parseVideoMd preserve shots and timings', () => {
   const original = PRESET_BLUEPRINTS[0];
   const markdown = serializeVideoMd(original);
 
+  assert.match(markdown, /spec: "VIDEO\.md\/1\.0"/);
+  assert.match(markdown, /made_mix:/);
   assert.match(markdown, /title: "SaaS Product Launch Teaser"/);
   assert.match(markdown, /### Shot 01 \| 00:00\.0 - 00:04\.0 \| Kinetic Title Hook/);
 
@@ -52,4 +58,21 @@ test('calculateBlueprintStats computes total duration and frame budget', () => {
   assert.equal(stats.durationSec, 24);
   assert.equal(stats.totalFrames, 720);
   assert.equal(stats.byClass['coded-motion'], 3);
+});
+
+test('rea-video layered serializers compute made_mix, @frame rhythm, timeline, and SRT captions', () => {
+  const bp = PRESET_BLUEPRINTS[0];
+  const mix = computeMadeMix(bp);
+  assert.equal(mix[0].label, 'code_render');
+  assert.ok(mix.reduce((sum, item) => sum + item.percent, 0) >= 99);
+
+  const rhythm = serializeRhythmMd(bp, 60);
+  assert.match(rhythm, /0\.00s@0 → 4\.00s@240/);
+
+  const timeline = serializeTimelineMd(bp);
+  assert.match(timeline, /\| # \| time \| frames \| seen \|/);
+
+  const srt = serializeCaptionsSrt(bp);
+  assert.match(srt, /00:00:00,000 --> 00:00:04,000/);
+  assert.match(srt, /Ship video pipelines like code\./);
 });

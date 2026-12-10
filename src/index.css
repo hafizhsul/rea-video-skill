@@ -33,8 +33,21 @@
     180deg,
     #64b0ee 0%,
     #74b8ef 48%,
-    #86c3f3 74%,
-    #cde5f9 90%,
+    #86c3f3 70%,
+    #cde5f9 85%,
+    #f6fafe 94%,
+    #f6fafe 100%
+  );
+}
+
+.sky-hero-fade {
+  background: linear-gradient(
+    180deg,
+    rgba(100, 176, 238, 0.04) 0%,
+    rgba(116, 184, 239, 0.04) 52%,
+    rgba(182, 217, 246, 0.42) 70%,
+    rgba(232, 244, 253, 0.86) 84%,
+    #f6fafe 94%,
     #f6fafe 100%
   );
 }
