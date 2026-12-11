@@ -16,11 +16,58 @@ import type {
   VideoEngine,
   WorkflowBlueprint,
 } from './types/reavideo';
+import {
+  DEFAULT_LOCAL_ENDPOINT,
+  DEFAULT_LOCAL_MODEL,
+  type UserEngineMode,
+} from './utils/localVideoAnalyzer';
 import { generateSkillBundle, sanitizeSkillSlug } from './utils/skillGenerator';
 import { getBlueprintDuration } from './utils/videoMdParser';
 import { createZipArchive } from './utils/zip';
 
 const SAVED_SKILLS_STORAGE_KEY = 'reavideo_skills_saved_v1';
+const USER_ENGINE_STORAGE_KEY = 'reavideo_user_engine_v1';
+
+interface UserEnginePref {
+  mode: UserEngineMode;
+  localEndpoint: string;
+  localModel: string;
+}
+
+function readInitialUserEnginePref(): UserEnginePref {
+  try {
+    const raw = window.localStorage.getItem(USER_ENGINE_STORAGE_KEY);
+    if (!raw) {
+      return {
+        mode: 'browser',
+        localEndpoint: DEFAULT_LOCAL_ENDPOINT,
+        localModel: DEFAULT_LOCAL_MODEL,
+      };
+    }
+    const parsed = JSON.parse(raw);
+    const mode: UserEngineMode =
+      parsed?.mode === 'browser' || parsed?.mode === 'local-llm' || parsed?.mode === 'byo-prompt'
+        ? parsed.mode
+        : 'browser';
+    return {
+      mode,
+      localEndpoint:
+        typeof parsed?.localEndpoint === 'string' && parsed.localEndpoint.trim()
+          ? parsed.localEndpoint
+          : DEFAULT_LOCAL_ENDPOINT,
+      localModel:
+        typeof parsed?.localModel === 'string' && parsed.localModel.trim()
+          ? parsed.localModel
+          : DEFAULT_LOCAL_MODEL,
+    };
+  } catch {
+    return {
+      mode: 'browser',
+      localEndpoint: DEFAULT_LOCAL_ENDPOINT,
+      localModel: DEFAULT_LOCAL_MODEL,
+    };
+  }
+}
 
 function readInitialSavedSkills(): SavedSkillRecord[] {
   try {
@@ -71,6 +118,7 @@ export default function App() {
   const [uploadedVideo, setUploadedVideo] = useState<UploadedVideoInfo | null>(null);
   const [savedSkills, setSavedSkills] = useState<SavedSkillRecord[]>(readInitialSavedSkills);
   const [exportOpen, setExportOpen] = useState(false);
+  const [enginePref, setEnginePref] = useState<UserEnginePref>(readInitialUserEnginePref);
 
   const objectUrlRef = useRef<string | null>(null);
 
@@ -98,6 +146,14 @@ export default function App() {
       // Ignore storage quota restrictions
     }
   }, [savedSkills]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(USER_ENGINE_STORAGE_KEY, JSON.stringify(enginePref));
+    } catch {
+      // Ignore storage quota restrictions
+    }
+  }, [enginePref]);
 
   const compiledFiles = useMemo(
     () => generateSkillBundle(blueprint, config),
@@ -237,6 +293,14 @@ export default function App() {
           <UploadAnalyzeView
             activeBlueprint={blueprint}
             uploadedVideo={uploadedVideo}
+            engineMode={enginePref.mode}
+            localEndpoint={enginePref.localEndpoint}
+            localModel={enginePref.localModel}
+            onChangeEngineMode={(mode) => setEnginePref((prev) => ({ ...prev, mode }))}
+            onChangeLocalEndpoint={(localEndpoint) =>
+              setEnginePref((prev) => ({ ...prev, localEndpoint }))
+            }
+            onChangeLocalModel={(localModel) => setEnginePref((prev) => ({ ...prev, localModel }))}
             onSetUploadedVideo={setUploadedVideo}
             onAnalysisComplete={handleAnalysisComplete}
             onSelectSamplePreset={handleSelectSamplePreset}
@@ -274,6 +338,14 @@ export default function App() {
             files={compiledFiles}
             uploadedVideo={uploadedVideo}
             savedSkills={savedSkills}
+            engineMode={enginePref.mode}
+            localEndpoint={enginePref.localEndpoint}
+            localModel={enginePref.localModel}
+            onChangeEngineMode={(mode) => setEnginePref((prev) => ({ ...prev, mode }))}
+            onChangeLocalEndpoint={(localEndpoint) =>
+              setEnginePref((prev) => ({ ...prev, localEndpoint }))
+            }
+            onChangeLocalModel={(localModel) => setEnginePref((prev) => ({ ...prev, localModel }))}
             onUpdateConfig={setConfig}
             onLoadSavedSkill={handleLoadSavedSkill}
             onDownloadSavedSkill={handleDownloadSavedSkill}

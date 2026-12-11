@@ -161,4 +161,5 @@ export interface AgentRunResult {
   codeLanguage: 'tsx' | 'html';
   generatedCode: string;
   previewHtml: string;
+  modelUsed?: string;
 }

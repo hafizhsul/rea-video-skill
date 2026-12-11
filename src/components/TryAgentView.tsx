@@ -24,12 +24,17 @@ import type {
   WorkflowBlueprint,
 } from '../types/reavideo';
 import {
+  buildInstantLocalAgentRun,
+  runSkillWithLocalLlm,
+  USER_ENGINE_OPTIONS,
+  type UserEngineMode,
+} from '../utils/localVideoAnalyzer';
+import {
   getAgentInvocationPrompt,
   getInstallCommand,
   getInstallDirectory,
   sanitizeSkillSlug,
 } from '../utils/skillGenerator';
-import { parseApiResponse } from '../utils/apiResponse';
 
 interface TryAgentViewProps {
   blueprint: VideoBlueprint;
@@ -37,6 +42,12 @@ interface TryAgentViewProps {
   files: GeneratedSkillFile[];
   uploadedVideo: UploadedVideoInfo | null;
   savedSkills: SavedSkillRecord[];
+  engineMode: UserEngineMode;
+  localEndpoint: string;
+  localModel: string;
+  onChangeEngineMode: (mode: UserEngineMode) => void;
+  onChangeLocalEndpoint: (value: string) => void;
+  onChangeLocalModel: (value: string) => void;
   onUpdateConfig: (next: SkillConfig) => void;
   onLoadSavedSkill: (record: SavedSkillRecord) => void;
   onDownloadSavedSkill: (record: SavedSkillRecord) => void;
@@ -59,6 +70,12 @@ export function TryAgentView({
   files,
   uploadedVideo,
   savedSkills,
+  engineMode,
+  localEndpoint,
+  localModel,
+  onChangeEngineMode,
+  onChangeLocalEndpoint,
+  onChangeLocalModel,
   onUpdateConfig,
   onLoadSavedSkill,
   onDownloadSavedSkill,
@@ -123,25 +140,28 @@ export function TryAgentView({
     setRunError(null);
 
     try {
-      const response = await fetch('/api/try-skill', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      let result: AgentRunResult;
+      if (engineMode === 'local-llm') {
+        result = await runSkillWithLocalLlm({
+          endpointRaw: localEndpoint,
+          modelNameRaw: localModel,
           skillMd: skillMdFile.content,
           shotSchemaJson: shotSchemaFile?.content ?? '{}',
-          engine: config.engine,
-          agentRuntime: config.runtime,
+          blueprint,
+          config,
           mode: runMode,
           topicPrompt: runMode === 'remake' ? topicPrompt.trim() : '',
-        }),
-      });
+        });
+      } else {
+        result = buildInstantLocalAgentRun(
+          blueprint,
+          config,
+          runMode,
+          runMode === 'remake' ? topicPrompt.trim() : ''
+        );
+      }
 
-      const payload = await parseApiResponse<AgentRunResult>(
-        response,
-        'Agent execution failed'
-      );
-
-      setRunResult(payload);
+      setRunResult(result);
       setResultTab('preview');
       setPreviewKey((k) => k + 1);
     } catch (err) {
@@ -308,6 +328,45 @@ export function TryAgentView({
                 />
               </div>
             )}
+
+            {/* User-Owned Execution Engine */}
+            <div className="space-y-1.5">
+              <label htmlFor="playground-model-select" className="block text-xs font-medium text-slate-700">
+                Run Engine
+              </label>
+              <select
+                id="playground-model-select"
+                value={engineMode}
+                onChange={(e) => onChangeEngineMode(e.target.value as UserEngineMode)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-[#0E1117] focus:border-[#1B7B50] focus:outline-none"
+              >
+                {USER_ENGINE_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              {engineMode === 'local-llm' && (
+                <div className="grid grid-cols-1 gap-1.5 pt-1">
+                  <input
+                    type="url"
+                    aria-label="Local model endpoint URL"
+                    value={localEndpoint}
+                    onChange={(e) => onChangeLocalEndpoint(e.target.value)}
+                    placeholder="http://localhost:11434"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-mono text-[#0E1117] focus:border-[#1B7B50] focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    aria-label="Local model name"
+                    value={localModel}
+                    onChange={(e) => onChangeLocalModel(e.target.value)}
+                    placeholder="gemma3:12b or qwen2.5-coder:7b"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-mono text-[#0E1117] focus:border-[#1B7B50] focus:outline-none"
+                  />
+                </div>
+              )}
+            </div>
 
             {runError && (
               <p role="alert" className="text-xs font-medium text-red-700">
