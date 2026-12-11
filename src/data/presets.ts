@@ -2,6 +2,8 @@ import type { SkillConfig, VideoBlueprint, WorkflowBlueprint } from '../types/re
 
 export const ASSET_PATHS = {
   skyHeroClouds: '/src/assets/images/sky_hero_clouds_1796850174525.jpg',
+  skyGroundHorizon: '/src/assets/images/sky_ground_horizon_1796961028782.jpg',
+  semiRealisticVectorGround: '/src/assets/images/semi_realistic_vector_ground_1796968320240.jpg',
   heroStudio: '/src/assets/images/hero_pipeline_studio_1796845510100.jpg',
   motionFrame: '/src/assets/images/preview_motion_frame_1796845508724.jpg',
   studioDesk: '/src/assets/images/preview_studio_desk_1796845513731.jpg',

@@ -13,6 +13,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useRef, useState } from 'react';
 import {
   ASSET_PATHS,
@@ -293,44 +294,71 @@ export function UploadAnalyzeView({
   };
 
   return (
-    <div className="pb-20">
+    <div className="pb-12">
       {/* Full-Bleed Sky-Blue Sculpted Cloud Hero + White Stitched Backing & Pocket Stack */}
-      <section className="relative overflow-hidden sky-hero-canvas -mt-[76px] pt-[118px] sm:pt-[134px] pb-14 sm:pb-16">
-        {/* Photorealistic Volumetric Sky & Cumulus Clouds Backdrop matching reference */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <section className="relative overflow-hidden -mt-[76px] pt-[118px] sm:pt-[134px] pb-12 sm:pb-14">
+        {/* Photorealistic Volumetric Sky & Cumulus Clouds Backdrop with slow atmospheric drift */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden sky-hero-clouds-mask"
+        >
           <img
             src={ASSET_PATHS.skyHeroClouds}
             alt=""
-            className="w-full h-full object-cover object-top select-none"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover object-top select-none animate-sky-pan"
           />
-          <div className="absolute inset-0 sky-hero-fade" />
         </div>
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Centered Chunky Pure-Black Hero Statement */}
-          <div className="text-center max-w-2xl mx-auto space-y-4">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+            className="text-center max-w-2xl mx-auto space-y-4"
+          >
             <h1 className="font-display text-[40px] sm:text-6xl lg:text-[68px] font-extrabold tracking-[-0.04em] text-[#000000] leading-[1.02]">
               Turn any short video
               <br />
               into an agent skill
             </h1>
-            <p className="text-base sm:text-lg font-medium text-[#0A0D12]/80 max-w-md mx-auto">
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.42, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="text-base sm:text-lg font-medium text-[#0A0D12]/80 max-w-md mx-auto"
+            >
               Upload a clip. Extract VIDEO.md. Run in Antigravity.
-            </p>
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-              <button
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.42, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+              className="pt-2 flex flex-wrap items-center justify-center gap-3"
+            >
+              <motion.button
                 type="button"
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ y: 1, scale: 0.98 }}
+                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                 onClick={handleHeroPrimaryCta}
-                className="tactile-emerald-btn inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm sm:text-base font-bold transition-all whitespace-nowrap"
+                className="tactile-emerald-btn inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm sm:text-base font-bold transition-colors whitespace-nowrap"
               >
                 <Upload className="w-4 h-4" />
                 {uploadedVideo ? 'Analyze clip' : 'Upload video'}
-              </button>
-            </div>
-          </div>
+              </motion.button>
+            </motion.div>
+          </motion.div>
 
           {/* Signature White Stitched Outer Backing Sleeve + Fanned 3-Card Stack */}
-          <div ref={pocketRef} className="mt-12 sm:mt-16 max-w-4xl mx-auto relative pt-9 sm:pt-12">
+          <motion.div
+            ref={pocketRef}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-12 sm:mt-16 max-w-4xl mx-auto relative pt-9 sm:pt-12"
+          >
             {/* White Stitched Outer Folder Backing peeking behind the left & right card edges */}
             <div
               aria-hidden="true"
@@ -340,11 +368,16 @@ export function UploadAnalyzeView({
             </div>
 
             {/* Back-Left Peeking Card: Slightly Tilted Dark Obsidian "rea-video Lab" */}
-            <button
+            <motion.button
               type="button"
               onClick={() => onNavigate('deconstructor')}
               aria-label="Open VIDEO.md Shot Deconstructor"
-              className="hidden sm:flex items-center justify-between gap-4 absolute left-10 right-[41%] top-1 h-28 px-5 pt-3.5 pb-12 rounded-t-[24px] bg-[#11141B] text-white border border-white/15 shadow-[0_-10px_26px_rgba(10,16,28,0.22)] -rotate-[1deg] hover:-translate-y-1 transition-transform text-left z-[2]"
+              initial={{ opacity: 0, y: 18, rotate: -0.4 }}
+              animate={{ opacity: 1, y: 0, rotate: -1 }}
+              whileHover={{ y: -8, rotate: -2.2 }}
+              whileTap={{ y: -2 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+              className="hidden sm:flex items-center justify-between gap-4 absolute left-10 right-[41%] top-1 h-28 px-5 pt-3.5 pb-12 rounded-t-[24px] bg-[#11141B] text-white border border-white/15 shadow-[0_-10px_26px_rgba(10,16,28,0.22)] text-left z-[2]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <Film className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -358,14 +391,19 @@ export function UploadAnalyzeView({
                   {activeBlueprint.shots.length} shots
                 </span>
               </div>
-            </button>
+            </motion.button>
 
             {/* Back-Right Peeking Card: Slightly Tilted Crisp White Studio Card */}
-            <button
+            <motion.button
               type="button"
               onClick={() => onNavigate('builder')}
               aria-label="Open Antigravity SKILL.md Builder"
-              className="hidden sm:flex items-center justify-between gap-3 absolute right-7 left-[60%] -top-1 h-28 px-5 pt-3.5 pb-12 rounded-t-[24px] bg-white text-[#0A0D12] border border-slate-200 shadow-[0_-10px_26px_rgba(14,34,64,0.14)] rotate-[1.4deg] hover:-translate-y-1 transition-transform text-left z-[4]"
+              initial={{ opacity: 0, y: 18, rotate: 0.6 }}
+              animate={{ opacity: 1, y: 0, rotate: 1.4 }}
+              whileHover={{ y: -8, rotate: 2.6 }}
+              whileTap={{ y: -2 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+              className="hidden sm:flex items-center justify-between gap-3 absolute right-7 left-[60%] -top-1 h-28 px-5 pt-3.5 pb-12 rounded-t-[24px] bg-white text-[#0A0D12] border border-slate-200 shadow-[0_-10px_26px_rgba(14,34,64,0.14)] text-left z-[4]"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <Settings className="w-4 h-4 text-slate-600 shrink-0" />
@@ -375,7 +413,7 @@ export function UploadAnalyzeView({
                 <Palette className="w-4 h-4" />
                 <Search className="w-4 h-4" />
               </div>
-            </button>
+            </motion.button>
 
             {/* Front Hero Card: Warm Buttercream Sheet holding the Real Video Upload & Analyzer */}
             <div className="relative z-10 mx-2.5 sm:mx-5 rounded-t-[28px] bg-[#F6DCAA] border-t-2 border-x-2 border-[#0A0D12]/10 shadow-[0_-12px_34px_rgba(14,34,64,0.16)] p-4 sm:p-6 pb-9">
@@ -430,61 +468,77 @@ export function UploadAnalyzeView({
                 </div>
               </div>
 
-              {engineMode === 'local-llm' && (
-                <div className="pb-3 flex flex-wrap items-center gap-2">
-                  <input
-                    id="local-llm-endpoint-input"
-                    aria-label="Local model endpoint URL"
-                    type="url"
-                    value={localEndpoint}
-                    onChange={(e) => onChangeLocalEndpoint(e.target.value)}
-                    placeholder="http://localhost:11434"
-                    className="flex-1 min-w-[180px] rounded-full bg-white/95 border border-[#0A0D12]/20 px-3 py-1 text-xs font-mono text-[#0A0D12] placeholder:text-slate-400 focus:border-[#1B7D52] focus:outline-none"
-                  />
-                  <input
-                    id="local-llm-model-input"
-                    aria-label="Local model name"
-                    type="text"
-                    value={localModel}
-                    onChange={(e) => onChangeLocalModel(e.target.value)}
-                    placeholder="gemma3:12b or qwen2.5vl:7b"
-                    className="flex-1 min-w-[160px] rounded-full bg-white/95 border border-[#0A0D12]/20 px-3 py-1 text-xs font-mono text-[#0A0D12] placeholder:text-slate-400 focus:border-[#1B7D52] focus:outline-none"
-                  />
-                </div>
-              )}
-
-              {engineMode === 'byo-prompt' && (
-                <div className="pb-3 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#0A0D12]/80">
-                    <span>Copy prompt for your own AI (ChatGPT, Claude, Antigravity), then paste VIDEO.md:</span>
-                    <button
-                      type="button"
-                      onClick={handleCopyByoPrompt}
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-[#0A0D12]/25 text-xs font-bold text-[#0A0D12] hover:bg-slate-50"
-                    >
-                      {copiedPrompt ? <Check className="w-3.5 h-3.5 text-[#1B7D52]" /> : <Copy className="w-3.5 h-3.5" />}
-                      {copiedPrompt ? 'Copied' : 'Copy Prompt'}
-                    </button>
-                  </div>
-                  <div className="flex gap-2">
-                    <textarea
-                      aria-label="Paste VIDEO.md from your own AI"
-                      rows={2}
-                      value={pastedVideoMd}
-                      onChange={(e) => setPastedVideoMd(e.target.value)}
-                      placeholder="Paste VIDEO.md output from your AI here..."
-                      className="flex-1 rounded-xl bg-white/95 border border-[#0A0D12]/20 px-3 py-1.5 text-xs font-mono text-[#0A0D12] placeholder:text-slate-400 focus:border-[#1B7D52] focus:outline-none"
+              <AnimatePresence mode="wait" initial={false}>
+                {engineMode === 'local-llm' && (
+                  <motion.div
+                    key="local-llm-config"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                    className="pb-3 flex flex-wrap items-center gap-2"
+                  >
+                    <input
+                      id="local-llm-endpoint-input"
+                      aria-label="Local model endpoint URL"
+                      type="url"
+                      value={localEndpoint}
+                      onChange={(e) => onChangeLocalEndpoint(e.target.value)}
+                      placeholder="http://localhost:11434"
+                      className="flex-1 min-w-[180px] rounded-full bg-white/95 border border-[#0A0D12]/20 px-3 py-1 text-xs font-mono text-[#0A0D12] placeholder:text-slate-400 focus:border-[#1B7D52] focus:outline-none"
                     />
-                    <button
-                      type="button"
-                      onClick={handleImportPastedVideoMd}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#0A0D12] text-white text-xs font-bold hover:bg-slate-800 whitespace-nowrap self-end"
-                    >
-                      Import
-                    </button>
-                  </div>
-                </div>
-              )}
+                    <input
+                      id="local-llm-model-input"
+                      aria-label="Local model name"
+                      type="text"
+                      value={localModel}
+                      onChange={(e) => onChangeLocalModel(e.target.value)}
+                      placeholder="gemma3:12b or qwen2.5vl:7b"
+                      className="flex-1 min-w-[160px] rounded-full bg-white/95 border border-[#0A0D12]/20 px-3 py-1 text-xs font-mono text-[#0A0D12] placeholder:text-slate-400 focus:border-[#1B7D52] focus:outline-none"
+                    />
+                  </motion.div>
+                )}
+
+                {engineMode === 'byo-prompt' && (
+                  <motion.div
+                    key="byo-prompt-config"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                    className="pb-3 space-y-2"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#0A0D12]/80">
+                      <span>Copy prompt for your own AI (ChatGPT, Claude, Antigravity), then paste VIDEO.md:</span>
+                      <button
+                        type="button"
+                        onClick={handleCopyByoPrompt}
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-[#0A0D12]/25 text-xs font-bold text-[#0A0D12] hover:bg-slate-50"
+                      >
+                        {copiedPrompt ? <Check className="w-3.5 h-3.5 text-[#1B7D52]" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copiedPrompt ? 'Copied' : 'Copy Prompt'}
+                      </button>
+                    </div>
+                    <div className="flex gap-2">
+                      <textarea
+                        aria-label="Paste VIDEO.md from your own AI"
+                        rows={2}
+                        value={pastedVideoMd}
+                        onChange={(e) => setPastedVideoMd(e.target.value)}
+                        placeholder="Paste VIDEO.md output from your AI here..."
+                        className="flex-1 rounded-xl bg-white/95 border border-[#0A0D12]/20 px-3 py-1.5 text-xs font-mono text-[#0A0D12] placeholder:text-slate-400 focus:border-[#1B7D52] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleImportPastedVideoMd}
+                        className="px-3.5 py-1.5 rounded-xl bg-[#0A0D12] text-white text-xs font-bold hover:bg-slate-800 whitespace-nowrap self-end"
+                      >
+                        Import
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Crisp Inner White Interactive Uploader Surface */}
               <div className="bg-white rounded-2xl border border-[#0A0D12]/10 p-5 sm:p-6 space-y-4">
@@ -498,7 +552,9 @@ export function UploadAnalyzeView({
                 />
 
                 {!uploadedVideo ? (
-                  <div
+                  <motion.div
+                    animate={{ scale: dragActive ? 1.015 : 1 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                     onDragOver={(e) => {
                       e.preventDefault();
                       setDragActive(true);
@@ -516,9 +572,13 @@ export function UploadAnalyzeView({
                     }`}
                   >
                     <div className="flex items-center gap-4 text-left">
-                      <div className="w-12 h-12 rounded-2xl bg-[#F6DCAA]/75 border border-[#0A0D12]/10 flex items-center justify-center text-[#0A0D12] shrink-0">
+                      <motion.div
+                        animate={dragActive ? { y: -4, scale: 1.06 } : { y: 0, scale: 1 }}
+                        transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+                        className="w-12 h-12 rounded-2xl bg-[#F6DCAA]/75 border border-[#0A0D12]/10 flex items-center justify-center text-[#0A0D12] shrink-0"
+                      >
                         <Upload className="w-5 h-5" />
-                      </div>
+                      </motion.div>
                       <div className="space-y-0.5">
                         <h2 className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-[#0A0D12]">
                           Drop a short video clip
@@ -530,11 +590,11 @@ export function UploadAnalyzeView({
                     </div>
                     <label
                       htmlFor="short-video-upload-input"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#0A0D12] hover:bg-slate-800 rounded-full cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#0A0D12] hover:bg-slate-800 active:scale-[0.98] rounded-full cursor-pointer transition-all whitespace-nowrap shrink-0"
                     >
                       Choose Video
                     </label>
-                  </div>
+                  </motion.div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
                     <div className="md:col-span-6 rounded-xl overflow-hidden border border-slate-200 bg-[#0A0D12] aspect-video">
@@ -588,75 +648,107 @@ export function UploadAnalyzeView({
                   </div>
                 )}
 
-                {analyzing && (
-                  <div className="rounded-xl border border-slate-200 bg-[#F8FBFE] p-3.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#0A0D12]">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1B7D52]" />
-                      <span>Running rea-video multimodal extraction...</span>
-                    </div>
-                    <p className="text-xs text-slate-600 font-mono">
-                      Step {analysisStepIdx + 1}/{ANALYSIS_STEPS.length}:{' '}
-                      {ANALYSIS_STEPS[analysisStepIdx]}
-                    </p>
-                  </div>
-                )}
+                <AnimatePresence>
+                  {analyzing && (
+                    <motion.div
+                      key="analyzing-bar"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.2 }}
+                      className="rounded-xl border border-slate-200 bg-[#F8FBFE] p-3.5 space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#0A0D12]">
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1B7D52]" />
+                          <span>Running rea-video multimodal extraction...</span>
+                        </div>
+                        <p className="text-xs text-slate-600 font-mono">
+                          Step {analysisStepIdx + 1}/{ANALYSIS_STEPS.length}:{' '}
+                          {ANALYSIS_STEPS[analysisStepIdx]}
+                        </p>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-slate-200/90 overflow-hidden">
+                        <motion.div
+                          initial={{ scaleX: 0.12 }}
+                          animate={{
+                            scaleX: (analysisStepIdx + 1) / ANALYSIS_STEPS.length,
+                          }}
+                          transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                          style={{ transformOrigin: 'left center' }}
+                          className="h-full w-full rounded-full bg-[#1B7D52]"
+                        />
+                      </div>
+                    </motion.div>
+                  )}
 
-                {errorMsg && (
-                  <div
-                    role="alert"
-                    className="rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"
-                  >
-                    <p className="text-xs font-semibold text-red-700">{errorMsg}</p>
-                    {errorRetryable && uploadedVideo && !analyzing && (
-                      <button
-                        type="button"
-                        onClick={() => handleRunAnalysis('browser')}
-                        className="px-3 py-1 rounded-full bg-white border border-red-300 text-xs font-bold text-red-800 hover:bg-red-50 whitespace-nowrap"
-                      >
-                        Run in Browser Instead
-                      </button>
-                    )}
-                  </div>
-                )}
+                  {errorMsg && (
+                    <motion.div
+                      key="error-banner"
+                      role="alert"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18 }}
+                      className="rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"
+                    >
+                      <p className="text-xs font-semibold text-red-700">{errorMsg}</p>
+                      {errorRetryable && uploadedVideo && !analyzing && (
+                        <button
+                          type="button"
+                          onClick={() => handleRunAnalysis('browser')}
+                          className="px-3 py-1 rounded-full bg-white border border-red-300 text-xs font-bold text-red-800 hover:bg-red-50 whitespace-nowrap"
+                        >
+                          Run in Browser Instead
+                        </button>
+                      )}
+                    </motion.div>
+                  )}
 
-                {analysisReady && !analyzing && (
-                  <div
-                    role="status"
-                    className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3.5 flex flex-wrap items-center justify-between gap-3"
-                  >
-                    <div className="flex items-center gap-2 text-xs font-semibold text-emerald-950">
-                      <CheckCircle2 className="w-4 h-4 text-[#1B7D52] shrink-0" />
-                      <span>
-                        Extracted {activeBlueprint.shots.length} shots into VIDEO.md &amp; SKILL.md
-                        {lastModelUsed ? ` (${lastModelUsed})` : ''}.
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('deconstructor')}
-                        className="px-3 py-1.5 text-xs font-semibold text-[#0A0D12] bg-white border border-slate-300 hover:border-slate-400 rounded-full"
-                      >
-                        Inspect VIDEO.md
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('builder')}
-                        className="px-3 py-1.5 text-xs font-semibold text-[#0A0D12] bg-white border border-slate-300 hover:border-slate-400 rounded-full"
-                      >
-                        Review SKILL.md
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('try-agent')}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-[#1B7D52] hover:bg-[#166c46] rounded-full"
-                      >
-                        Try in Antigravity
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                )}
+                  {analysisReady && !analyzing && (
+                    <motion.div
+                      key="ready-banner"
+                      role="status"
+                      initial={{ opacity: 0, y: 6, scale: 0.99 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3.5 flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-2 text-xs font-semibold text-emerald-950">
+                        <CheckCircle2 className="w-4 h-4 text-[#1B7D52] shrink-0" />
+                        <span>
+                          Extracted {activeBlueprint.shots.length} shots into VIDEO.md &amp; SKILL.md
+                          {lastModelUsed ? ` (${lastModelUsed})` : ''}.
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('deconstructor')}
+                          className="px-3 py-1.5 text-xs font-semibold text-[#0A0D12] bg-white border border-slate-300 hover:border-slate-400 rounded-full"
+                        >
+                          Inspect VIDEO.md
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('builder')}
+                          className="px-3 py-1.5 text-xs font-semibold text-[#0A0D12] bg-white border border-slate-300 hover:border-slate-400 rounded-full"
+                        >
+                          Review SKILL.md
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('try-agent')}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-[#1B7D52] hover:bg-[#166c46] rounded-full"
+                        >
+                          Try in Antigravity
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
 
@@ -665,35 +757,63 @@ export function UploadAnalyzeView({
               <div className="stitched-pocket-grid rounded-t-[24px] rounded-b-[32px] border border-slate-200/95 shadow-[0_20px_48px_rgba(14,34,64,0.10),0_-12px_28px_rgba(14,34,64,0.11)] p-2.5 sm:p-3">
                 <div className="rounded-[22px] border-2 border-dashed border-slate-300/85 p-3.5 sm:p-5">
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div className="bg-white/95 rounded-2xl border border-dashed border-slate-300/90 px-3.5 py-2.5">
+                    <motion.button
+                      type="button"
+                      whileHover={{ y: -3 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      onClick={handleHeroPrimaryCta}
+                      className="text-left bg-white/95 hover:bg-white rounded-2xl border border-dashed border-slate-300/90 hover:border-[#1B7D52]/60 px-3.5 py-2.5 transition-colors"
+                    >
                       <div className="text-[11px] font-medium text-slate-500">01 · Upload</div>
                       <div className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-[#0A0D12]">
                         Short Clip
                       </div>
-                    </div>
-                    <div className="bg-white/95 rounded-2xl border border-dashed border-slate-300/90 px-3.5 py-2.5">
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      whileHover={{ y: -3 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      onClick={() => onNavigate('deconstructor')}
+                      className="text-left bg-white/95 hover:bg-white rounded-2xl border border-dashed border-slate-300/90 hover:border-[#1B7D52]/60 px-3.5 py-2.5 transition-colors"
+                    >
                       <div className="text-[11px] font-medium text-slate-500">02 · Decompose</div>
                       <div className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-[#0A0D12]">
                         VIDEO.md
                       </div>
-                    </div>
-                    <div className="bg-white/95 rounded-2xl border border-dashed border-slate-300/90 px-3.5 py-2.5">
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      whileHover={{ y: -3 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      onClick={() => onNavigate('builder')}
+                      className="text-left bg-white/95 hover:bg-white rounded-2xl border border-dashed border-slate-300/90 hover:border-[#1B7D52]/60 px-3.5 py-2.5 transition-colors"
+                    >
                       <div className="text-[11px] font-medium text-slate-500">03 · Compile</div>
                       <div className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-[#0A0D12]">
                         SKILL.md
                       </div>
-                    </div>
-                    <div className="bg-white/95 rounded-2xl border border-dashed border-slate-300/90 px-3.5 py-2.5">
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      whileHover={{ y: -3 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      onClick={() => onNavigate('try-agent')}
+                      className="text-left bg-white/95 hover:bg-white rounded-2xl border border-dashed border-slate-300/90 hover:border-[#1B7D52]/60 px-3.5 py-2.5 transition-colors"
+                    >
                       <div className="text-[11px] font-medium text-slate-500">04 · Run</div>
                       <div className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-[#0A0D12]">
                         Antigravity
                       </div>
-                    </div>
+                    </motion.button>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -715,12 +835,22 @@ export function UploadAnalyzeView({
               const isSelected = activeBlueprint.id === preset.id;
               const theme = SHOWCASE_CARD_THEMES[idx % SHOWCASE_CARD_THEMES.length];
               return (
-                <article
+                <motion.article
                   key={preset.id}
-                  className={`bg-white rounded-[26px] border overflow-hidden flex flex-col justify-between transition-all ${
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  whileHover={{ y: -5 }}
+                  transition={{
+                    duration: 0.34,
+                    delay: idx * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                    y: { duration: 0.18, ease: [0.16, 1, 0.3, 1] },
+                  }}
+                  className={`bg-white rounded-[26px] border overflow-hidden flex flex-col justify-between transition-shadow ${
                     isSelected
-                      ? 'border-[#1B7D52] ring-2 ring-[#1B7D52]/20 shadow-[0_12px_28px_rgba(14,34,64,0.08)]'
-                      : 'border-slate-200/90 hover:border-slate-300 shadow-[0_4px_16px_rgba(14,34,64,0.04)]'
+                      ? 'border-[#1B7D52] ring-2 ring-[#1B7D52]/20 shadow-[0_14px_32px_rgba(14,34,64,0.12)]'
+                      : 'border-slate-200/90 hover:border-slate-300 shadow-[0_6px_18px_rgba(14,34,64,0.06)] hover:shadow-[0_14px_30px_rgba(14,34,64,0.11)]'
                   }`}
                 >
                   <div className={`${theme.headerBg} ${theme.headerText} px-5 pt-4 pb-4 space-y-2.5`}>
@@ -757,13 +887,13 @@ export function UploadAnalyzeView({
                         onSelectSamplePreset(preset);
                         onNavigate('deconstructor');
                       }}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#1B7D52] hover:text-[#156541] whitespace-nowrap shrink-0"
+                      className="group inline-flex items-center gap-1 text-xs font-bold text-[#1B7D52] hover:text-[#156541] whitespace-nowrap shrink-0"
                     >
                       Open
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                     </button>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </div>
@@ -779,7 +909,18 @@ export function UploadAnalyzeView({
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="bg-white border border-slate-200/90 rounded-[26px] p-6 flex flex-col justify-between gap-5 shadow-[0_4px_16px_rgba(14,34,64,0.04)]">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              whileHover={{ y: -4 }}
+              transition={{
+                duration: 0.34,
+                ease: [0.16, 1, 0.3, 1],
+                y: { duration: 0.18, ease: [0.16, 1, 0.3, 1] },
+              }}
+              className="bg-white border border-slate-200/90 rounded-[26px] p-6 flex flex-col justify-between gap-5 shadow-[0_6px_18px_rgba(14,34,64,0.06)] hover:shadow-[0_14px_30px_rgba(14,34,64,0.11)] transition-shadow"
+            >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-xl font-extrabold text-[#0A0D12]">Remotion</h3>
@@ -793,18 +934,33 @@ export function UploadAnalyzeView({
                 </div>
               </div>
               <div>
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.14 }}
                   onClick={() => onStartWithEngine('remotion')}
                   className="tactile-pill inline-flex items-center gap-2 px-4 py-2 text-sm font-bold text-[#0A0D12] hover:border-[#1B7D52] hover:text-[#1B7D52] rounded-full transition-colors whitespace-nowrap"
                 >
                   <Layers className="w-4 h-4" />
                   Build Remotion Skill
-                </button>
+                </motion.button>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="bg-white border border-slate-200/90 rounded-[26px] p-6 flex flex-col justify-between gap-5 shadow-[0_4px_16px_rgba(14,34,64,0.04)]">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              whileHover={{ y: -4 }}
+              transition={{
+                duration: 0.34,
+                delay: 0.06,
+                ease: [0.16, 1, 0.3, 1],
+                y: { duration: 0.18, ease: [0.16, 1, 0.3, 1] },
+              }}
+              className="bg-white border border-slate-200/90 rounded-[26px] p-6 flex flex-col justify-between gap-5 shadow-[0_6px_18px_rgba(14,34,64,0.06)] hover:shadow-[0_14px_30px_rgba(14,34,64,0.11)] transition-shadow"
+            >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-xl font-extrabold text-[#0A0D12]">HyperFrames</h3>
@@ -818,22 +974,31 @@ export function UploadAnalyzeView({
                 </div>
               </div>
               <div>
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.14 }}
                   onClick={() => onStartWithEngine('hyperframes')}
                   className="tactile-pill inline-flex items-center gap-2 px-4 py-2 text-sm font-bold text-[#0A0D12] hover:border-[#1B7D52] hover:text-[#1B7D52] rounded-full transition-colors whitespace-nowrap"
                 >
                   <Terminal className="w-4 h-4" />
                   Build HyperFrames Skill
-                </button>
+                </motion.button>
               </div>
-            </div>
+            </motion.div>
           </div>
         </section>
 
         {/* Compact Studio Preview & Try Agent Band */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-5 rounded-[26px] overflow-hidden border border-slate-200/90 bg-white min-h-[210px] shadow-[0_4px_16px_rgba(14,34,64,0.05)]">
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+        >
+          <div className="group lg:col-span-5 rounded-[26px] overflow-hidden border border-slate-200/90 bg-white min-h-[210px] shadow-[0_8px_24px_rgba(14,34,64,0.08)]">
             {heroImgFailed ? (
               <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[#F6DCAA]/40">
                 <Film className="w-8 h-8 text-slate-500 mb-2" />
@@ -845,11 +1010,11 @@ export function UploadAnalyzeView({
                 alt="Frosted acrylic timeline blocks and matte cinema filmstrip reel on a clean drafting surface"
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgFailed(true)}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
             )}
           </div>
-          <div className="lg:col-span-7 bg-[#F6DCAA] border-2 border-[#0A0D12]/10 rounded-[26px] p-7 sm:p-8 flex flex-col justify-between space-y-5 shadow-[0_8px_26px_rgba(14,34,64,0.06)]">
+          <div className="lg:col-span-7 bg-[#F6DCAA] border-2 border-[#0A0D12]/10 rounded-[26px] p-7 sm:p-8 flex flex-col justify-between space-y-5 shadow-[0_10px_28px_rgba(14,34,64,0.09)]">
             <div className="space-y-2">
               <p className="text-xs font-bold text-[#0A0D12]/65">
                 Antigravity · Claude Code · Codex · Cursor
@@ -862,17 +1027,20 @@ export function UploadAnalyzeView({
               </p>
             </div>
             <div>
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ y: 1, scale: 0.98 }}
+                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                 onClick={() => onNavigate('try-agent')}
-                className="tactile-emerald-btn inline-flex items-center gap-2 px-7 py-3 text-sm font-bold rounded-full transition-all whitespace-nowrap"
+                className="tactile-emerald-btn inline-flex items-center gap-2 px-7 py-3 text-sm font-bold rounded-full transition-colors whitespace-nowrap"
               >
                 Open Playground
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </motion.button>
             </div>
           </div>
-        </section>
+        </motion.section>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DeconstructorView } from './components/DeconstructorView';
 import { ExportModal } from './components/ExportModal';
@@ -5,6 +6,7 @@ import { SkillBuilderView } from './components/SkillBuilderView';
 import { TopBar } from './components/TopBar';
 import { TryAgentView } from './components/TryAgentView';
 import { UploadAnalyzeView } from './components/UploadAnalyzeView';
+import { VectorGroundScene } from './components/VectorGroundScene';
 import { DEFAULT_SKILL_CONFIG, PRESET_BLUEPRINTS } from './data/presets';
 import type {
   ActiveView,
@@ -281,128 +283,149 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6FAFE] text-[#0E1117]">
-      <TopBar
-        activeView={activeView}
-        onNavigate={handleNavigate}
-        onOpenExport={() => setExportOpen(true)}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen flex flex-col sky-page-canvas text-[#0E1117] overflow-x-clip">
+        {/* Layered Vector Meadow Horizon with drifting clouds, swaying wildflowers & depth parallax */}
+        <VectorGroundScene />
 
-      <main className="flex-1 w-full">
-        {activeView === 'upload' && (
-          <UploadAnalyzeView
-            activeBlueprint={blueprint}
-            uploadedVideo={uploadedVideo}
-            engineMode={enginePref.mode}
-            localEndpoint={enginePref.localEndpoint}
-            localModel={enginePref.localModel}
-            onChangeEngineMode={(mode) => setEnginePref((prev) => ({ ...prev, mode }))}
-            onChangeLocalEndpoint={(localEndpoint) =>
-              setEnginePref((prev) => ({ ...prev, localEndpoint }))
-            }
-            onChangeLocalModel={(localModel) => setEnginePref((prev) => ({ ...prev, localModel }))}
-            onSetUploadedVideo={setUploadedVideo}
-            onAnalysisComplete={handleAnalysisComplete}
-            onSelectSamplePreset={handleSelectSamplePreset}
-            onNavigate={handleNavigate}
-            onStartWithEngine={handleStartWithEngine}
-          />
-        )}
+        <TopBar
+          activeView={activeView}
+          onNavigate={handleNavigate}
+          onOpenExport={() => setExportOpen(true)}
+        />
 
-        {activeView === 'deconstructor' && (
-          <DeconstructorView
-            blueprint={blueprint}
-            uploadedVideo={uploadedVideo}
-            onUpdateBlueprint={setBlueprint}
-            onSendToBuilder={() => handleNavigate('builder')}
-          />
-        )}
+        <main className="relative z-10 flex-1 w-full">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeView}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {activeView === 'upload' && (
+                <UploadAnalyzeView
+                  activeBlueprint={blueprint}
+                  uploadedVideo={uploadedVideo}
+                  engineMode={enginePref.mode}
+                  localEndpoint={enginePref.localEndpoint}
+                  localModel={enginePref.localModel}
+                  onChangeEngineMode={(mode) => setEnginePref((prev) => ({ ...prev, mode }))}
+                  onChangeLocalEndpoint={(localEndpoint) =>
+                    setEnginePref((prev) => ({ ...prev, localEndpoint }))
+                  }
+                  onChangeLocalModel={(localModel) => setEnginePref((prev) => ({ ...prev, localModel }))}
+                  onSetUploadedVideo={setUploadedVideo}
+                  onAnalysisComplete={handleAnalysisComplete}
+                  onSelectSamplePreset={handleSelectSamplePreset}
+                  onNavigate={handleNavigate}
+                  onStartWithEngine={handleStartWithEngine}
+                />
+              )}
 
-        {activeView === 'builder' && (
-          <SkillBuilderView
-            blueprint={blueprint}
-            config={config}
-            files={compiledFiles}
-            savedCount={savedSkills.length}
-            onUpdateConfig={setConfig}
-            onSaveSkill={handleSaveSkill}
-            onEditBlueprint={() => handleNavigate('deconstructor')}
-            onTryInAgent={() => handleNavigate('try-agent')}
-          />
-        )}
+              {activeView === 'deconstructor' && (
+                <DeconstructorView
+                  blueprint={blueprint}
+                  uploadedVideo={uploadedVideo}
+                  onUpdateBlueprint={setBlueprint}
+                  onSendToBuilder={() => handleNavigate('builder')}
+                />
+              )}
 
-        {activeView === 'try-agent' && (
-          <TryAgentView
-            blueprint={blueprint}
-            config={config}
-            files={compiledFiles}
-            uploadedVideo={uploadedVideo}
-            savedSkills={savedSkills}
-            engineMode={enginePref.mode}
-            localEndpoint={enginePref.localEndpoint}
-            localModel={enginePref.localModel}
-            onChangeEngineMode={(mode) => setEnginePref((prev) => ({ ...prev, mode }))}
-            onChangeLocalEndpoint={(localEndpoint) =>
-              setEnginePref((prev) => ({ ...prev, localEndpoint }))
-            }
-            onChangeLocalModel={(localModel) => setEnginePref((prev) => ({ ...prev, localModel }))}
-            onUpdateConfig={setConfig}
-            onLoadSavedSkill={handleLoadSavedSkill}
-            onDownloadSavedSkill={handleDownloadSavedSkill}
-            onDeleteSavedSkill={handleDeleteSavedSkill}
-            onApplyWorkflowTemplate={handleApplyWorkflowTemplate}
-            onOpenBuilder={() => handleNavigate('builder')}
-            onOpenExport={() => setExportOpen(true)}
-          />
-        )}
-      </main>
+              {activeView === 'builder' && (
+                <SkillBuilderView
+                  blueprint={blueprint}
+                  config={config}
+                  files={compiledFiles}
+                  savedCount={savedSkills.length}
+                  onUpdateConfig={setConfig}
+                  onSaveSkill={handleSaveSkill}
+                  onEditBlueprint={() => handleNavigate('deconstructor')}
+                  onTryInAgent={() => handleNavigate('try-agent')}
+                />
+              )}
 
-      <footer className="mt-auto px-2 sm:px-6 lg:px-8 pt-6">
-        <div className="max-w-7xl mx-auto stitched-pocket-grid rounded-t-[30px] border-t-2 border-x border-slate-200 px-6 sm:px-8 pt-3 pb-7">
-          <div className="border-t-2 border-dashed border-slate-300 pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
-            <div className="font-display text-sm font-extrabold text-[#0A0D12]">ReaVideo Skills</div>
-            <div className="flex flex-wrap items-center gap-6 font-semibold">
-              <button
-                type="button"
-                onClick={() => handleNavigate('upload')}
-                className="hover:text-[#0A0D12] transition-colors"
-              >
-                Upload
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavigate('deconstructor')}
-                className="hover:text-[#0A0D12] transition-colors"
-              >
-                Deconstructor
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavigate('builder')}
-                className="hover:text-[#0A0D12] transition-colors"
-              >
-                Skill Builder
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavigate('try-agent')}
-                className="hover:text-[#0A0D12] transition-colors"
-              >
-                Try Agent
-              </button>
+              {activeView === 'try-agent' && (
+                <TryAgentView
+                  blueprint={blueprint}
+                  config={config}
+                  files={compiledFiles}
+                  uploadedVideo={uploadedVideo}
+                  savedSkills={savedSkills}
+                  engineMode={enginePref.mode}
+                  localEndpoint={enginePref.localEndpoint}
+                  localModel={enginePref.localModel}
+                  onChangeEngineMode={(mode) => setEnginePref((prev) => ({ ...prev, mode }))}
+                  onChangeLocalEndpoint={(localEndpoint) =>
+                    setEnginePref((prev) => ({ ...prev, localEndpoint }))
+                  }
+                  onChangeLocalModel={(localModel) => setEnginePref((prev) => ({ ...prev, localModel }))}
+                  onUpdateConfig={setConfig}
+                  onLoadSavedSkill={handleLoadSavedSkill}
+                  onDownloadSavedSkill={handleDownloadSavedSkill}
+                  onDeleteSavedSkill={handleDeleteSavedSkill}
+                  onApplyWorkflowTemplate={handleApplyWorkflowTemplate}
+                  onOpenBuilder={() => handleNavigate('builder')}
+                  onOpenExport={() => setExportOpen(true)}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+
+        <footer className="relative z-10 mt-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-8 sm:pb-12">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-6xl mx-auto stitched-pocket-grid bg-white/92 backdrop-blur-md rounded-[28px] border border-white/80 shadow-[0_18px_46px_rgba(14,42,28,0.22)] px-6 sm:px-8 py-4 sm:py-5"
+          >
+            <div className="rounded-[20px] border-2 border-dashed border-slate-300/85 px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
+              <div className="font-display text-sm font-extrabold text-[#0A0D12]">ReaVideo Skills</div>
+              <div className="flex flex-wrap items-center gap-6 font-semibold">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('upload')}
+                  className="hover:text-[#0A0D12] transition-colors"
+                >
+                  Upload
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('deconstructor')}
+                  className="hover:text-[#0A0D12] transition-colors"
+                >
+                  Deconstructor
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('builder')}
+                  className="hover:text-[#0A0D12] transition-colors"
+                >
+                  Skill Builder
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('try-agent')}
+                  className="hover:text-[#0A0D12] transition-colors"
+                >
+                  Try Agent
+                </button>
+              </div>
+              <div>Shot-to-skill studio for rea-video, Antigravity, Remotion, and HyperFrames.</div>
             </div>
-            <div>Shot-to-skill studio for rea-video, Antigravity, Remotion, and HyperFrames.</div>
-          </div>
-        </div>
-      </footer>
+          </motion.div>
+        </footer>
 
-      <ExportModal
-        open={exportOpen}
-        config={config}
-        files={compiledFiles}
-        onClose={() => setExportOpen(false)}
-        onDownloadZip={() => triggerZipDownload(blueprint, config)}
-      />
-    </div>
+        <ExportModal
+          open={exportOpen}
+          config={config}
+          files={compiledFiles}
+          onClose={() => setExportOpen(false)}
+          onDownloadZip={() => triggerZipDownload(blueprint, config)}
+        />
+      </div>
+    </MotionConfig>
   );
 }

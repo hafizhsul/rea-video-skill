@@ -1,4 +1,5 @@
 import { Download, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import type { ActiveView } from '../types/reavideo';
 
@@ -46,27 +47,33 @@ export function TopBar({ activeView, onNavigate, onOpenExport }: TopBarProps) {
       {/* Desktop 3-Capsule Reference Layout (md+) */}
       <div className="hidden md:flex max-w-7xl mx-auto items-center justify-between gap-8">
         {/* Zone 1: Left tactile white capsule */}
-        <button
+        <motion.button
           type="button"
+          whileHover={{ y: -1 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.14 }}
           onClick={() => handleNav('upload')}
           className="pointer-events-auto tactile-pill inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-[#0A0D12] hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B7D52]"
         >
           <span>ReaVideo Skills</span>
-        </button>
+        </motion.button>
 
         {/* Zone 2: Centered floating white capsule with dark emblem + clean text nav links */}
         <nav
           aria-label="Primary navigation"
           className="pointer-events-auto tactile-pill inline-flex items-center gap-5 pl-2 pr-6 py-1.5 rounded-full"
         >
-          <button
+          <motion.button
             type="button"
+            whileHover={{ rotate: -6, scale: 1.06 }}
+            whileTap={{ scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
             onClick={() => handleNav('upload')}
             aria-label="Go to Upload home"
             className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B7D52]"
           >
             <BrandEmblem size="sm" />
-          </button>
+          </motion.button>
 
           <div className="flex items-center gap-6">
             {NAV_ITEMS.map((item) => {
@@ -85,7 +92,9 @@ export function TopBar({ activeView, onNavigate, onOpenExport }: TopBarProps) {
                 >
                   {item.label}
                   {isActive && (
-                    <span
+                    <motion.span
+                      layoutId="topbar-active-underline"
+                      transition={{ type: 'spring', stiffness: 480, damping: 34 }}
                       aria-hidden="true"
                       className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#1B7D52]"
                     />
@@ -97,14 +106,17 @@ export function TopBar({ activeView, onNavigate, onOpenExport }: TopBarProps) {
         </nav>
 
         {/* Zone 3: Right tactile white action capsule */}
-        <button
+        <motion.button
           type="button"
+          whileHover={{ y: -1 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.14 }}
           onClick={onOpenExport}
           className="pointer-events-auto tactile-pill inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-[#0A0D12] hover:bg-[#1B7D52] hover:text-white hover:border-[#14603e] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B7D52]"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Export Skill Pack</span>
-        </button>
+        </motion.button>
       </div>
 
       {/* Mobile Unified Floating White Pill Bar matching mobile reference */}
@@ -142,31 +154,38 @@ export function TopBar({ activeView, onNavigate, onOpenExport }: TopBarProps) {
         </div>
 
         {/* Floating Right-Aligned White Rounded Popover Card matching mobile reference */}
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Mobile navigation"
-            className="pointer-events-auto absolute right-0 mt-3 w-[230px] rounded-[28px] bg-white border border-slate-200/80 shadow-[0_20px_48px_rgba(14,34,64,0.22)] py-6 px-5 flex flex-col items-center gap-4"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeView === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNav(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`w-full text-center py-1.5 rounded-xl text-base font-bold transition-colors ${
-                    isActive
-                      ? 'text-[#1B7D52] underline decoration-2 underline-offset-4'
-                      : 'text-[#0A0D12] hover:text-[#1B7D52]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-        )}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.nav
+              aria-label="Mobile navigation"
+              initial={{ opacity: 0, y: -8, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.94 }}
+              transition={{ type: 'spring', stiffness: 440, damping: 30 }}
+              style={{ transformOrigin: 'top right' }}
+              className="pointer-events-auto absolute right-0 mt-3 w-[230px] rounded-[28px] bg-white border border-slate-200/80 shadow-[0_20px_48px_rgba(14,34,64,0.22)] py-6 px-5 flex flex-col items-center gap-4"
+            >
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeView === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNav(item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`w-full text-center py-1.5 rounded-xl text-base font-bold transition-colors ${
+                      isActive
+                        ? 'text-[#1B7D52] underline decoration-2 underline-offset-4'
+                        : 'text-[#0A0D12] hover:text-[#1B7D52]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </div>
     </header>
   );
